@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MeteoISO — ISO &amp; WMO Meteorological &amp; Biometeorological Suite</title>
+  <title>meteoClimiculator — ISO, WMO &amp; NEXRAD Meteorological Suite</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -31,20 +31,20 @@
       --border-hairline: #e2e8f0;
       --text-ink: #0f172a;
       --text-muted: #64748b;
-      --accent: #0066ff;
-      --accent-soft: #eff6ff;
+      --accent: #0f62fe;
+      --accent-soft: #edf5ff;
       --track-bg: #e2e8f0;
     }
     html.dark {
-      --bg-canvas: #0b1120;
-      --bg-surface: #111827;
-      --bg-subtle: #1e293b;
-      --border-hairline: #1e293b;
-      --text-ink: #f1f5f9;
-      --text-muted: #94a3b8;
-      --accent: #3b82f6;
-      --accent-soft: #172554;
-      --track-bg: #334155;
+      --bg-canvas: #111111;
+      --bg-surface: #1c1c1c;
+      --bg-subtle: #262626;
+      --border-hairline: #2e2e2e;
+      --text-ink: #f4f4f4;
+      --text-muted: #a1a1aa;
+      --accent: #0f62fe;
+      --accent-soft: rgba(15, 98, 254, 0.18);
+      --track-bg: #363636;
     }
 
     body {
@@ -67,7 +67,7 @@
     .text-muted { color: var(--text-muted); }
     .tabular-nums { font-variant-numeric: tabular-nums; }
 
-    /* Seamless 60fps Blue Sliders */
+    /* Seamless 60fps Sliders (#0f62fe) */
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
@@ -86,7 +86,7 @@
       border-radius: 9999px;
       background: var(--accent);
       border: 2.5px solid var(--bg-surface);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
       cursor: pointer;
       transition: transform 0.1s ease;
     }
@@ -97,17 +97,18 @@
       border-radius: 9999px;
       background: var(--accent);
       border: 2.5px solid var(--bg-surface);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
       cursor: pointer;
     }
     input[type="range"]:disabled { opacity: 0.4; cursor: not-allowed; }
+    input[type="checkbox"] { accent-color: #0f62fe; }
 
-    input[type="number"], select, textarea {
+    input[type="number"], input[type="date"], input[type="time"], select, textarea {
       background-color: var(--bg-canvas);
       color: var(--text-ink);
       border: 1px solid var(--border-hairline);
     }
-    input[type="number"]:focus, select:focus, textarea:focus {
+    input[type="number"]:focus, input[type="date"]:focus, input[type="time"]:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--accent);
     }
@@ -124,13 +125,15 @@
       display: none;
       background-color: var(--bg-surface);
       border: 1px solid var(--border-hairline);
-      box-shadow: 0 12px 32px -4px rgba(15, 23, 42, 0.14);
+      box-shadow: 0 14px 36px -4px rgba(0, 0, 0, 0.24);
     }
     .dropdown.open .dropdown-panel { display: grid; }
     .nav-item.active-nav {
       background-color: var(--accent-soft);
       color: var(--accent);
     }
+    .dd-item { transition: background-color 0.12s ease; }
+    .dd-item:hover { background-color: var(--bg-subtle); }
     .dd-item.active-dd {
       background-color: var(--accent-soft);
       color: var(--accent);
@@ -157,7 +160,7 @@
     .seg-btn.active {
       background-color: var(--bg-surface);
       color: var(--text-ink);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
     }
   </style>
 </head>
@@ -165,102 +168,142 @@
 
   <!-- STICKY TOP HEADER -->
   <header class="sticky top-0 z-40 border-b hairline" style="background-color: var(--bg-surface);">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 min-h-16 py-2 flex flex-wrap items-center justify-between gap-2">
       <!-- Left: Brand + Top Navigation -->
-      <div class="flex items-center gap-4 lg:gap-6">
+      <div class="flex items-center gap-3 lg:gap-5 flex-wrap">
         <button type="button" data-nav="home" class="flex items-center gap-2.5 text-left group shrink-0">
-          <div class="w-8 h-8 rounded-lg flex items-center justify-center font-mono text-xs font-bold text-white" style="background: var(--accent);">MI</div>
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center font-mono text-xs font-bold text-white" style="background: var(--accent);">MC</div>
           <div class="hidden sm:block">
             <div class="text-sm font-semibold tracking-tight leading-none">meteoClimiculator</div>
-            <div class="text-[10px] font-mono text-muted mt-0.5">ISO / WMO Standards</div>
+            <div class="text-[10px] font-mono text-muted mt-0.5">ISO · WMO · NEXRAD</div>
           </div>
         </button>
 
         <!-- Primary Nav Tabs with Dropdowns -->
-        <nav class="flex items-center gap-1" aria-label="Main Navigation">
-          <button type="button" data-nav="home" id="nav-home" class="nav-item px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-muted hover:text-ink transition-colors">
+        <nav class="flex items-center gap-0.5 sm:gap-1 flex-wrap" aria-label="Main Navigation">
+          <button type="button" data-nav="home" id="nav-home" class="nav-item px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-muted hover:text-ink transition-colors">
             Home
           </button>
 
           <!-- Biometeorology Dropdown -->
           <div class="dropdown relative" id="dd-bio">
-            <button type="button" class="dd-trigger nav-item px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-muted hover:text-ink transition-colors inline-flex items-center gap-1">
-              <span>Biometeorology</span>
-              <span class="text-[10px] opacity-70">▾</span>
+            <button type="button" class="dd-trigger nav-item px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-muted hover:text-ink transition-colors inline-flex items-center gap-1">
+              <span>Biometeorology</span><span class="text-[10px] opacity-70">▾</span>
             </button>
-            <div class="dropdown-panel absolute left-0 top-full mt-2 w-[320px] sm:w-[460px] rounded-xl p-2 grid-cols-1 sm:grid-cols-2 gap-1 z-50">
-              <button type="button" data-nav="utci" class="dd-item text-left px-3 py-2 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">
-                <div class="font-medium">UTCI</div><div class="text-[10px] text-muted">Universal Thermal Climate Index</div>
+            <div class="dropdown-panel absolute left-0 top-full mt-2 w-[310px] sm:w-[460px] rounded-xl p-2 grid-cols-1 sm:grid-cols-2 gap-1 z-50">
+              <button type="button" data-nav="utci" class="dd-item text-left px-3 py-2 rounded-lg text-xs">
+                <div class="font-medium">UTCI</div><div class="text-[10px] text-muted">6th-Deg Poly + Direct Vapor Press.</div>
               </button>
-              <button type="button" data-nav="wbgt" class="dd-item text-left px-3 py-2 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">
-                <div class="font-medium">WBT &amp; WBGT <span class="font-mono text-[9px] text-blue-600 dark:text-blue-400">ISO 7243</span></div><div class="text-[10px] text-muted">Outdoor, Shaded, Custom, HKHI</div>
+              <button type="button" data-nav="wbgt" class="dd-item text-left px-3 py-2 rounded-lg text-xs">
+                <div class="font-medium">WBT &amp; WBGT <span class="font-mono text-[9px]" style="color:var(--accent)">ISO 7243</span></div><div class="text-[10px] text-muted">Tnwb/Tw, Shaded, Custom, Solar</div>
               </button>
-              <button type="button" data-nav="hi" class="dd-item text-left px-3 py-2 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">
+              <button type="button" data-nav="hi" class="dd-item text-left px-3 py-2 rounded-lg text-xs">
                 <div class="font-medium">Heat Index</div><div class="text-[10px] text-muted">NWS Rothfusz Regression</div>
               </button>
-              <button type="button" data-nav="humidex" class="dd-item text-left px-3 py-2 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">
+              <button type="button" data-nav="humidex" class="dd-item text-left px-3 py-2 rounded-lg text-xs">
                 <div class="font-medium">Humidex</div><div class="text-[10px] text-muted">MSC Canada Comfort Index</div>
               </button>
-              <button type="button" data-nav="at" class="dd-item text-left px-3 py-2 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">
+              <button type="button" data-nav="at" class="dd-item text-left px-3 py-2 rounded-lg text-xs">
                 <div class="font-medium">Apparent Temperature</div><div class="text-[10px] text-muted">Steadman / BoM Shade &amp; Sun</div>
               </button>
-              <button type="button" data-nav="wc" class="dd-item text-left px-3 py-2 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">
+              <button type="button" data-nav="wc" class="dd-item text-left px-3 py-2 rounded-lg text-xs">
                 <div class="font-medium">Wind Chill (2001)</div><div class="text-[10px] text-muted">JAG/TI + Cutoff Override</div>
               </button>
-              <button type="button" data-nav="owc" class="dd-item text-left px-3 py-2 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">
+              <button type="button" data-nav="owc" class="dd-item text-left px-3 py-2 rounded-lg text-xs">
                 <div class="font-medium">Original Wind Chill</div><div class="text-[10px] text-muted">Siple &amp; Passel (1945)</div>
               </button>
-              <button type="button" data-nav="mrt" class="dd-item text-left px-3 py-2 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">
+              <button type="button" data-nav="mrt" class="dd-item text-left px-3 py-2 rounded-lg text-xs">
                 <div class="font-medium">Mean Radiant Temp</div><div class="text-[10px] text-muted">ISO 7726 Forced / Natural</div>
               </button>
-              <button type="button" data-nav="net" class="dd-item text-left px-3 py-2 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">
+              <button type="button" data-nav="net" class="dd-item text-left px-3 py-2 rounded-lg text-xs">
                 <div class="font-medium">Normal Effective Temp</div><div class="text-[10px] text-muted">Missenard / HKO NET</div>
               </button>
-              <button type="button" data-nav="ez" class="dd-item text-left px-3 py-2 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">
+              <button type="button" data-nav="ez" class="dd-item text-left px-3 py-2 rounded-lg text-xs">
                 <div class="font-medium">Ezra-Zohar Index</div><div class="text-[10px] text-muted">IMS Heat Stress Load</div>
               </button>
-              <button type="button" data-nav="di" class="dd-item text-left px-3 py-2 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">
+              <button type="button" data-nav="di" class="dd-item text-left px-3 py-2 rounded-lg text-xs">
                 <div class="font-medium">Discomfort Index</div><div class="text-[10px] text-muted">Thom (1959) DI</div>
               </button>
-              <button type="button" data-nav="to" class="dd-item text-left px-3 py-2 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">
+              <button type="button" data-nav="to" class="dd-item text-left px-3 py-2 rounded-lg text-xs">
                 <div class="font-medium">Operative Temp</div><div class="text-[10px] text-muted">ISO 7726 / ASHRAE 55</div>
               </button>
-              <button type="button" data-nav="tsk" class="dd-item text-left px-3 py-2 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">
-                <div class="font-medium">Skin Temperature</div><div class="text-[10px] text-muted">Env. + ISO 9886 4-pt / 8-pt</div>
+              <button type="button" data-nav="tsk" class="dd-item text-left px-3 py-2 rounded-lg text-xs">
+                <div class="font-medium">Skin Temperature</div><div class="text-[10px] text-muted">Extended Range + ISO 9886</div>
               </button>
-              <button type="button" data-nav="pmv" class="dd-item text-left px-3 py-2 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">
+              <button type="button" data-nav="pmv" class="dd-item text-left px-3 py-2 rounded-lg text-xs">
                 <div class="font-medium">PMV &amp; PPD</div><div class="text-[10px] text-muted">ISO 7730 Thermal Comfort</div>
               </button>
             </div>
           </div>
 
-          <!-- Met Physics Dropdown -->
+          <!-- Atmos & Thermo Dropdown -->
           <div class="dropdown relative" id="dd-phys">
-            <button type="button" class="dd-trigger nav-item px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-muted hover:text-ink transition-colors inline-flex items-center gap-1">
-              <span>Met Physics</span>
-              <span class="text-[10px] opacity-70">▾</span>
+            <button type="button" class="dd-trigger nav-item px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-muted hover:text-ink transition-colors inline-flex items-center gap-1">
+              <span>Atmos &amp; Thermo</span><span class="text-[10px] opacity-70">▾</span>
             </button>
-            <div class="dropdown-panel absolute left-0 top-full mt-2 w-[300px] rounded-xl p-2 grid-cols-1 gap-1 z-50">
-              <button type="button" data-nav="psychro" class="dd-item text-left px-3 py-2 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">
-                <div class="font-medium">Psychrometrics &amp; Moisture</div><div class="text-[10px] text-muted">WMO / Buck · es, Td, Tf, w, q, VPD, Tv</div>
+            <div class="dropdown-panel absolute left-0 top-full mt-2 w-[310px] rounded-xl p-2 grid-cols-1 gap-1 z-50">
+              <button type="button" data-nav="psychro" class="dd-item text-left px-3 py-2 rounded-lg text-xs">
+                <div class="font-medium">Psychrometrics &amp; Moisture</div><div class="text-[10px] text-muted">WMO · RHi &gt;100%, Td, Tf, Depressions</div>
               </button>
-              <button type="button" data-nav="thermo" class="dd-item text-left px-3 py-2 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">
-                <div class="font-medium">Thermodynamics &amp; Stability</div><div class="text-[10px] text-muted">Bolton 1980 · θ, θe, θw, LCL, Lapse Rates</div>
+              <button type="button" data-nav="thermo" class="dd-item text-left px-3 py-2 rounded-lg text-xs">
+                <div class="font-medium">Thermodynamics &amp; Stability</div><div class="text-[10px] text-muted">θ, θv, θe, Exact θw, Depressions, LCL</div>
               </button>
-              <button type="button" data-nav="baro" class="dd-item text-left px-3 py-2 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">
+              <button type="button" data-nav="baro" class="dd-item text-left px-3 py-2 rounded-lg text-xs">
                 <div class="font-medium">Barometry &amp; ISA (ISO 2533)</div><div class="text-[10px] text-muted">SLP, QNH, Pressure/Density Alt, ISA</div>
               </button>
-              <button type="button" data-nav="windphys" class="dd-item text-left px-3 py-2 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">
+              <button type="button" data-nav="windphys" class="dd-item text-left px-3 py-2 rounded-lg text-xs">
                 <div class="font-medium">Wind &amp; Boundary Layer</div><div class="text-[10px] text-muted">Log Profile, Power Law, Beaufort, Vg</div>
               </button>
-              <button type="button" data-nav="solar" class="dd-item text-left px-3 py-2 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">
-                <div class="font-medium">Solar &amp; Radiation Physics</div><div class="text-[10px] text-muted">Stefan-Boltzmann, Net Rad, Solar Elev</div>
+              <button type="button" data-nav="solar" class="dd-item text-left px-3 py-2 rounded-lg text-xs">
+                <div class="font-medium">Solar &amp; Radiation Budget</div><div class="text-[10px] text-muted">SW↓, SW↑, LW↓, LW↑, Rn, Solar Geom</div>
               </button>
             </div>
           </div>
 
-          <button type="button" data-nav="converter" id="nav-converter" class="nav-item px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-muted hover:text-ink transition-colors">
-            Unit Converter
+          <!-- Weather & Env Dropdown -->
+          <div class="dropdown relative" id="dd-env">
+            <button type="button" class="dd-trigger nav-item px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-muted hover:text-ink transition-colors inline-flex items-center gap-1">
+              <span>Weather &amp; Env</span><span class="text-[10px] opacity-70">▾</span>
+            </button>
+            <div class="dropdown-panel absolute left-0 top-full mt-2 w-[310px] rounded-xl p-2 grid-cols-1 gap-1 z-50">
+              <button type="button" data-nav="fog" class="dd-item text-left px-3 py-2 rounded-lg text-xs">
+                <div class="font-medium">Fog, Freezing &amp; Ice Fog</div><div class="text-[10px] text-muted">Probability, Visibility, RHi Ice Fog</div>
+              </button>
+              <button type="button" data-nav="snow" class="dd-item text-left px-3 py-2 rounded-lg text-xs">
+                <div class="font-medium">Winter &amp; Snow Ratio (SLR)</div><div class="text-[10px] text-muted">Kuchera SLR, SWE, DGZ, Snow Load</div>
+              </button>
+              <button type="button" data-nav="eto" class="dd-item text-left px-3 py-2 rounded-lg text-xs">
+                <div class="font-medium">Evapotranspiration &amp; Land</div><div class="text-[10px] text-muted">FAO-56 ET₀, VPD, Water Balance, GDD</div>
+              </button>
+              <button type="button" data-nav="fire" class="dd-item text-left px-3 py-2 rounded-lg text-xs">
+                <div class="font-medium">Fire Weather &amp; Fuels</div><div class="text-[10px] text-muted">Fosberg FFWI, Haines Index, EMC</div>
+              </button>
+              <button type="button" data-nav="convect" class="dd-item text-left px-3 py-2 rounded-lg text-xs">
+                <div class="font-medium">Cloud Base &amp; Convective</div><div class="text-[10px] text-muted">LCL, CCL, K-Index, TT, Freezing Lvl</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Radar & Storm Dropdown -->
+          <div class="dropdown relative" id="dd-radar">
+            <button type="button" class="dd-trigger nav-item px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-muted hover:text-ink transition-colors inline-flex items-center gap-1">
+              <span>Radar &amp; Storm</span><span class="text-[10px] opacity-70">▾</span>
+            </button>
+            <div class="dropdown-panel absolute left-0 top-full mt-2 w-[310px] rounded-xl p-2 grid-cols-1 gap-1 z-50">
+              <button type="button" data-nav="nexrad_rain" class="dd-item text-left px-3 py-2 rounded-lg text-xs">
+                <div class="font-medium">NEXRAD Dual-Pol Rain Rate</div><div class="text-[10px] text-muted">Z-R, R(Z,Zdr), R(Kdp) &amp; Accumulations</div>
+              </button>
+              <button type="button" data-nav="storm_wind" class="dd-item text-left px-3 py-2 rounded-lg text-xs">
+                <div class="font-medium">Updraft, Downdraft &amp; Wind</div><div class="text-[10px] text-muted">CAPE w_max, DCAPE Gust, Hail, Vrot</div>
+              </button>
+              <button type="button" data-nav="nexrad_hca" class="dd-item text-left px-3 py-2 rounded-lg text-xs">
+                <div class="font-medium">Dual-Pol Precip Type (HCA)</div><div class="text-[10px] text-muted">Z, Zdr, CC, Kdp · Hail, Snow &amp; TDS</div>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" data-nav="converter" id="nav-converter" class="nav-item px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-muted hover:text-ink transition-colors">
+            Units
           </button>
         </nav>
       </div>
@@ -280,7 +323,7 @@
         </select>
 
         <label class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg subtle-box cursor-pointer select-none text-xs">
-          <input id="global-sync" type="checkbox" checked class="accent-blue-600 cursor-pointer" />
+          <input id="global-sync" type="checkbox" checked class="cursor-pointer" />
           <span class="font-medium">Sync</span>
         </label>
 
@@ -297,9 +340,9 @@
   <!-- FOOTER -->
   <footer class="border-t hairline mt-auto" style="background-color: var(--bg-surface);">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted">
-      <span>MeteoISO Suite · ISO 7243 · ISO 7726 · ISO 7730 · ISO 9886 · ISO 2533 · WMO</span>
+      <span>meteoClimiculator · ISO 7243 · ISO 7726 · ISO 7730 · ISO 9886 · ISO 2533 · WMO · FAO-56 · NEXRAD</span>
       <button type="button" id="download-btn" class="px-3 py-1.5 rounded-lg subtle-box text-ink font-medium hover:opacity-80 transition-opacity">
-        Download HTML
+        Download meteoClimiculator.html
       </button>
     </div>
   </footer>
@@ -316,10 +359,10 @@
       windUnit: 'ms',
       sync: true,
       activeView: 'home',
-      shared: { ta: 30.0, rh: 60, td: 21.4, tr: 45.0, v: 1.5, solar: 650, pressure: 1013.25 },
+      shared: { ta: 25.0, rh: 60, td: 16.7, tr: 35.0, v: 2.0, solar: 650, pressure: 1013.25 },
       views: {},
       updaters: [],
-      sliderRegistry: [], // Tracks mounted sliders so unit changes update bounds/values without destroying DOM
+      sliderRegistry: [],
     };
 
     const U = {
@@ -328,6 +371,7 @@
       valT: (c) => (app.tempUnit === 'F' ? U.cToF(c) : c),
       parseT: (v) => (app.tempUnit === 'F' ? U.fToC(v) : v),
       fmtT: (c, dec = 1) => `${U.valT(c).toFixed(dec)} °${app.tempUnit}`,
+      fmtDT: (dc, dec = 1) => `${(app.tempUnit === 'F' ? dc * 1.8 : dc).toFixed(dec)} °${app.tempUnit}`,
       fmtTAlt: (c, dec = 1) => {
         const alt = app.tempUnit === 'C' ? 'F' : 'C';
         return `${(alt === 'F' ? U.cToF(c) : c).toFixed(dec)} °${alt}`;
@@ -340,54 +384,109 @@
     };
 
     // =========================================================================
-    // 2. BIOMETEOROLOGICAL & ATMOSPHERIC PHYSICS ENGINE
+    // 2. BIOMETEOROLOGICAL, ATMOSPHERIC & RADAR PHYSICS ENGINE (WMO / ISO)
     // =========================================================================
     const M = {
       LOG_10_11: Math.log(10 / 0.01) / Math.log(1.1 / 0.01),
       LOG_10_2:  Math.log(10 / 0.01) / Math.log(2.0 / 0.01),
-      LOG_10_12: Math.log(10 / 0.01) / Math.log(1.2 / 0.01),
 
-      esHpa(ta) {
-        return ta >= 0
-          ? 6.1121 * Math.exp((18.678 - ta / 234.5) * (ta / (257.14 + ta)))
-          : 6.1115 * Math.exp((23.036 - ta / 333.7) * (ta / (279.82 + ta)));
-      },
+      // Buck (1996) Saturation Vapor Pressure over LIQUID WATER (hPa) — WMO standard for RH even below 0°C!
       esWaterHpa(ta) {
         return 6.1121 * Math.exp((18.678 - ta / 234.5) * (ta / (257.14 + ta)));
       },
+      // Buck (1996) Saturation Vapor Pressure over ICE (hPa)
       esIceHpa(ta) {
         return 6.1115 * Math.exp((23.036 - ta / 333.7) * (ta / (279.82 + ta)));
       },
-      eaHpa(ta, rh) { return this.esHpa(ta) * (Math.max(0.1, Math.min(100, rh)) / 100); },
-      dewPoint(ta, rh) {
-        const ea = Math.max(0.01, this.eaHpa(ta, rh));
-        const ln = Math.log(ea / 6.1121);
-        return (243.5 * ln) / (17.67 - ln);
+      // Actual Vapor Pressure (hPa) — ALWAYS referenced to liquid water per WMO so RHi > 100% works cleanly below 0°C
+      eaHpa(ta, rh) {
+        return this.esWaterHpa(ta) * (Math.max(0.01, rh) / 100);
       },
-      frostPoint(ta, rh) {
-        const ea = Math.max(0.01, this.eaHpa(ta, rh));
-        const ln = Math.log(ea / 6.1115);
-        return (272.55 * ln) / (22.452 - ln);
+      // Relative Humidity over Ice (%) — can exceed 100% below 0°C (ice supersaturation)
+      rhiFromEa(ta, eaHpa) {
+        return (eaHpa / this.esIceHpa(ta)) * 100;
       },
-      rhFromTd(ta, td) {
-        return Math.max(1, Math.min(100, 100 * (this.esHpa(td) / this.esHpa(ta))));
-      },
-      psychroTw(ta, rh, pHpa = 1013.25) {
-        const ea = this.eaHpa(ta, rh);
-        let lo = -60, hi = ta + 1;
-        for (let i = 0; i < 42; i++) {
+      // Exact Dew Point (°C) by inverting esWaterHpa
+      dewPointFromEa(eaHpa) {
+        const ea = Math.max(1e-5, eaHpa);
+        let lo = -100, hi = 80;
+        for (let i = 0; i < 45; i++) {
           const mid = 0.5 * (lo + hi);
-          const A = 0.00066 * (1 + 0.00115 * mid);
-          if (this.esHpa(mid) - A * pHpa * (ta - mid) - ea > 0) hi = mid; else lo = mid;
+          if (this.esWaterHpa(mid) > ea) hi = mid; else lo = mid;
         }
         return 0.5 * (lo + hi);
       },
+      dewPoint(ta, rh) {
+        return this.dewPointFromEa(this.eaHpa(ta, rh));
+      },
+      // Exact Frost Point (°C) by inverting esIceHpa
+      frostPointFromEa(eaHpa) {
+        const ea = Math.max(1e-5, eaHpa);
+        let lo = -100, hi = 20;
+        for (let i = 0; i < 45; i++) {
+          const mid = 0.5 * (lo + hi);
+          if (this.esIceHpa(mid) > ea) hi = mid; else lo = mid;
+        }
+        return 0.5 * (lo + hi);
+      },
+      frostPoint(ta, rh) {
+        return this.frostPointFromEa(this.eaHpa(ta, rh));
+      },
+      // RH (%) from Dew Point (°C) — exact inverse of dewPoint(), no below-0°C stall
+      rhFromTd(ta, td, allowOver100 = false) {
+        const r = 100 * (this.esWaterHpa(td) / this.esWaterHpa(ta));
+        return allowOver100 ? Math.max(0.1, r) : Math.max(0.1, Math.min(100, r));
+      },
+      // Exact iterative Psychrometric Wet Bulb (°C) — continuous below 0°C
+      psychroTw(ta, rh, pHpa = 1013.25) {
+        const ea = this.eaHpa(ta, rh);
+        let lo = Math.min(-95, ta - 65), hi = ta + 5;
+        for (let i = 0; i < 48; i++) {
+          const mid = 0.5 * (lo + hi);
+          const A = (mid >= 0 ? 0.00066 : 0.000582) * (1 + 0.00115 * mid);
+          const esMid = mid >= 0 ? this.esWaterHpa(mid) : this.esIceHpa(mid);
+          if (esMid - A * pHpa * (ta - mid) - ea > 0) hi = mid; else lo = mid;
+        }
+        return 0.5 * (lo + hi);
+      },
+      // Inverse: Vapor pressure (hPa) & RH (%) from Direct Wet Bulb Temp (Tw)
+      eaFromTw(ta, tw, pHpa = 1013.25) {
+        const A = (tw >= 0 ? 0.00066 : 0.000582) * (1 + 0.00115 * tw);
+        const esTw = tw >= 0 ? this.esWaterHpa(tw) : this.esIceHpa(tw);
+        return Math.max(0.01, esTw - A * pHpa * (ta - tw));
+      },
       stullTw(ta, rh) {
-        return ta * Math.atan(0.151977 * Math.sqrt(rh + 8.313659)) +
+        return ta * Math.atan(0.151977 * Math.sqrt(Math.max(0, rh) + 8.313659)) +
           Math.atan(ta + rh) - Math.atan(rh - 1.676331) +
-          0.00391838 * Math.pow(rh, 1.5) * Math.atan(0.023101 * rh) - 4.686035;
+          0.00391838 * Math.pow(Math.max(0, rh), 1.5) * Math.atan(0.023101 * rh) - 4.686035;
+      },
+      // Solar Geometry from Lat, Lon, Date, Local Hour (returns elevation, azimuth, clear-sky GHI)
+      solarPosition(latDeg, lonDeg, doy, localHour, cloudFrac = 0) {
+        const rad = Math.PI / 180;
+        const B = ((2 * Math.PI) / 365) * (doy - 81);
+        const eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B); // min
+        const tzOffset = Math.round(lonDeg / 15) * 15;
+        const solarTime = localHour + (4 * (lonDeg - tzOffset) + eot) / 60;
+        const decl = 23.44 * Math.sin(B);
+        const hAngle = 15 * (solarTime - 12);
+        const sinE = Math.sin(latDeg * rad) * Math.sin(decl * rad) +
+                     Math.cos(latDeg * rad) * Math.cos(decl * rad) * Math.cos(hAngle * rad);
+        const elev = Math.asin(Math.max(-1, Math.min(1, sinE))) / rad;
+        const cosAz = (Math.sin(decl * rad) - Math.sin(latDeg * rad) * sinE) /
+                      Math.max(1e-6, Math.cos(latDeg * rad) * Math.cos(elev * rad));
+        let az = Math.acos(Math.max(-1, Math.min(1, cosAz))) / rad;
+        if (hAngle > 0) az = 360 - az;
+        const am = elev > 0.5 ? 1 / (Math.sin(elev * rad) + 0.50572 * Math.pow(elev + 6.07995, -1.6364)) : null;
+        const I0 = 1361 * (1 + 0.033 * Math.cos((2 * Math.PI * doy) / 365));
+        const ghiClear = elev > 0 ? Math.max(0, I0 * Math.sin(elev * rad) * Math.pow(0.75, Math.min(20, am || 20))) : 0;
+        // Kasten-Czeplak cloud attenuation
+        const ghi = ghiClear * (1 - 0.75 * Math.pow(Math.max(0, Math.min(1, cloudFrac)), 3.4));
+        const cosH0 = -Math.tan(latDeg * rad) * Math.tan(decl * rad);
+        const dayLen = cosH0 <= -1 ? 24 : cosH0 >= 1 ? 0 : (2 / 15) * (Math.acos(cosH0) / rad);
+        return { elev, az, am, ghiClear, ghi, decl, dayLen };
       },
       blackGlobe(ta, v, solarWm2, elevDeg = 55, d = 0.15, eps = 0.95) {
+        if (solarWm2 <= 0.1) return ta;
         const sigma = 5.670374419e-8, taK = ta + 273.15, vEff = Math.max(0.1, v);
         const hcF = 6.3 * Math.pow(vEff, 0.6) / Math.pow(d, 0.4);
         const tEnvK = taK - 2.0 * Math.min(1, solarWm2 / 800);
@@ -404,8 +503,9 @@
         }
         return tg;
       },
-      naturalTw(ta, rh, v, solarWm2, tg, pHpa = 1013.25) {
-        const tw = this.psychroTw(ta, rh, pHpa);
+      naturalTw(ta, rh, v, solarWm2, tg, pHpa = 1013.25, twOverride = null) {
+        const tw = twOverride !== null ? twOverride : this.psychroTw(ta, rh, pHpa);
+        if (solarWm2 <= 0.1 && Math.abs(tg - ta) < 0.2) return tw;
         const vEff = Math.max(0.15, v);
         const radLoad = Math.max(0, solarWm2) * 0.0028 + Math.max(0, tg - ta) * 0.08;
         return Math.min(ta + 5, Math.max(tw, tw + radLoad * Math.min(1.6, Math.pow(vEff, -0.35))));
@@ -455,9 +555,7 @@
       },
       origWindChill(taC, vMs, override) {
         const inBounds = taC <= 10 && vMs >= 1.34;
-        if (!override && !inBounds) {
-          return { twc: taC, H_kcal: 0, H_wm2: 0, inBounds, extrapolated: false };
-        }
+        if (!override && !inBounds) return { twc: taC, H_kcal: 0, H_wm2: 0, inBounds, extrapolated: false };
         const v = Math.max(0, vMs);
         const H_kcal = (10 * Math.sqrt(v) + 10.45 - v) * (33 - taC);
         return { twc: 33 - H_kcal / 22.04, H_kcal, H_wm2: H_kcal * 1.163, inBounds, extrapolated: !inBounds };
@@ -482,14 +580,15 @@
         const A = vMs < 0.2 ? 0.5 : vMs <= 0.6 ? 0.6 : 0.7;
         return { toExact: (hc * ta + hr * tr) / (hc + hr), toSimple: A * ta + (1 - A) * tr, hc, hr, A };
       },
-      skinTempEnv(ta, tr, vMs, rh, met, clo) {
+      // Skin Temp: allows below 24°C and above 39.5°C when override is true (relaxed default bounds)
+      skinTempEnv(ta, tr, vMs, rh, met, clo, override = false) {
         const { toExact } = this.operativeTemp(ta, tr, vMs);
         const eaKpa = this.eaHpa(ta, rh) / 10;
         const tskN = 35.7 - 0.028 * (met * 58.15), icl = clo * 0.155;
         const tsk = tskN + (toExact - 24) * (0.28 / (1 + 1.8 * icl)) -
           0.35 * Math.sqrt(Math.max(0, vMs - 0.1)) * Math.max(0, 34 - ta) / (1 + 2.5 * icl) +
           Math.max(0, eaKpa - 1.5) * (toExact > 26 ? 0.45 : 0.05);
-        return Math.max(24, Math.min(39.5, tsk));
+        return override ? tsk : Math.max(10, Math.min(45, tsk));
       },
       pmvPpd(ta, tr, vMs, rh, met, clo) {
         const pa = this.eaHpa(ta, rh) * 100, icl = 0.155 * clo, M = met * 58.15, MW = M;
@@ -516,54 +615,61 @@
         const ppd = 100 - 95 * Math.exp(-0.03353 * Math.pow(pmv, 4) - 0.2179 * Math.pow(pmv, 2));
         return { pmv, ppd, tcl };
       },
-      // Thermodynamics (Bolton 1980)
+      // Helper: Bolton (1980) Theta-E (K) for any (taC, tdC, pHpa)
+      thetaEK(taC, tdC, pHpa) {
+        const TK = taC + 273.15, tdK = tdC + 273.15;
+        const ea = this.esWaterHpa(tdC);
+        const w = 0.62198 * (ea / Math.max(1, pHpa - ea));
+        const thK = TK * Math.pow(1000 / pHpa, 0.2854 * (1 - 0.28 * w));
+        const tlclK = 1 / (1 / (tdK - 56) + Math.log(Math.max(1e-4, TK / tdK)) / 800) + 56;
+        return thK * Math.exp((3.376 / tlclK - 0.00254) * (w * 1000) * (1 + 0.00081 * (w * 1000)));
+      },
+      // Thermodynamics (Bolton 1980 + Exact Iterative Wet-Bulb Potential Temp θw + Depressions)
       thermo(taC, rh, pHpa) {
         const TK = taC + 273.15;
         const tdC = this.dewPoint(taC, rh);
+        const twC = this.psychroTw(taC, rh, pHpa);
         const tdK = tdC + 273.15;
         const ea = this.eaHpa(taC, rh);
-        const w = 0.62198 * (ea / Math.max(1, pHpa - ea)); // kg/kg
+        const w = 0.62198 * (ea / Math.max(1, pHpa - ea));
         const thetaK = TK * Math.pow(1000 / pHpa, 0.2854 * (1 - 0.28 * w));
-        // Bolton (1980) LCL temperature
-        const tlclK = 1 / (1 / (tdK - 56) + Math.log(TK / tdK) / 800) + 56;
+        const thetaVK = thetaK * (1 + 0.61 * w);
+        const tlclK = 1 / (1 / (tdK - 56) + Math.log(Math.max(1e-4, TK / tdK)) / 800) + 56;
         const plcl = pHpa * Math.pow(tlclK / TK, 3.504);
         const zlcl = 125 * Math.max(0, taC - tdC);
-        // Bolton (1980) Equivalent Potential Temperature
-        const thetaEK = thetaK * Math.exp((3.376 / tlclK - 0.00254) * (w * 1000) * (1 + 0.00081 * (w * 1000)));
-        // Wet-bulb potential temperature approx (Davies-Jones / Stull)
-        const twC = this.psychroTw(taC, rh, pHpa);
-        const thetaWC = (twC + 273.15) * Math.pow(1000 / pHpa, 0.2854) - 273.15;
-        // Moist Adiabatic Lapse Rate (K/km)
+        const thEK = this.thetaEK(taC, tdC, pHpa);
+        // Exact Wet-Bulb Potential Temp (θw): find saturated T at 1000 hPa with same θe
+        let lo = -80, hi = 60;
+        for (let i = 0; i < 42; i++) {
+          const mid = 0.5 * (lo + hi);
+          if (this.thetaEK(mid, mid, 1000) > thEK) hi = mid; else lo = mid;
+        }
+        const thetaWC = 0.5 * (lo + hi);
         const Lv = 2.501e6, Rd = 287.058, Rv = 461.495, cp = 1005.7, g = 9.80665;
-        const gammaD = (g / cp) * 1000; // 9.75 K/km
+        const gammaD = (g / cp) * 1000;
         const gammaM = gammaD * ((1 + (Lv * w) / (Rd * TK)) / (1 + (Lv * Lv * w) / (cp * Rv * TK * TK)));
-        return { thetaC: thetaK - 273.15, thetaEC: thetaEK - 273.15, thetaWC, tlclC: tlclK - 273.15, plcl, zlcl, gammaD, gammaM };
+        return {
+          thetaC: thetaK - 273.15, thetaVC: thetaVK - 273.15, thetaEC: thEK - 273.15, thetaWC,
+          tlclC: tlclK - 273.15, plcl, zlcl, gammaD, gammaM,
+          tdDep: taC - tdC, twDep: taC - twC, tdC, twC
+        };
       },
-      // ISO 2533 Standard Atmosphere (0 to 32 km)
       isa(altM) {
         const h = Math.max(0, Math.min(32000, altM));
         let T, P;
-        if (h <= 11000) {
-          T = 288.15 - 0.0065 * h;
-          P = 1013.25 * Math.pow(T / 288.15, 5.255877);
-        } else if (h <= 20000) {
-          T = 216.65;
-          P = 226.321 * Math.exp(-0.000157688 * (h - 11000));
-        } else {
-          T = 216.65 + 0.001 * (h - 20000);
-          P = 54.7489 * Math.pow(T / 216.65, -34.1632);
-        }
-        const rho = (P * 100) / (287.058 * T);
-        return { tempC: T - 273.15, pressHpa: P, rho };
+        if (h <= 11000) { T = 288.15 - 0.0065 * h; P = 1013.25 * Math.pow(T / 288.15, 5.255877); }
+        else if (h <= 20000) { T = 216.65; P = 226.321 * Math.exp(-0.000157688 * (h - 11000)); }
+        else { T = 216.65 + 0.001 * (h - 20000); P = 54.7489 * Math.pow(T / 216.65, -34.1632); }
+        return { tempC: T - 273.15, pressHpa: P, rho: (P * 100) / (287.058 * T) };
       }
     };
 
     // =========================================================================
-    // 3. PERSISTENT DOM HELPER BUILDERS (NEVER RE-RENDERED ON DRAG)
+    // 3. PERSISTENT DOM HELPER BUILDERS (60FPS + RESET BUTTONS)
     // =========================================================================
     function badgeHTML(text, tone = 'neutral') {
       const map = {
-        neutral: 'bg-slate-100 text-slate-800 border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700',
+        neutral: 'bg-slate-100 text-slate-800 border-slate-200 dark:bg-neutral-800 dark:text-neutral-200 dark:border-neutral-700',
         safe:    'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800',
         caution: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800',
         warn:    'bg-orange-50 text-orange-800 border-orange-200 dark:bg-orange-950/60 dark:text-orange-300 dark:border-orange-800',
@@ -585,7 +691,7 @@
       return `<details class="card p-4 mt-4">
         <summary class="flex items-center justify-between cursor-pointer select-none list-none">
           <div class="flex items-center gap-2">
-            <span class="text-xs font-mono uppercase tracking-wider text-muted font-medium">ISO / WMO Formula &amp; Reference</span>
+            <span class="text-xs font-mono uppercase tracking-wider text-muted font-medium">Formula &amp; Reference</span>
             <span class="text-[11px] font-mono px-2 py-0.5 rounded subtle-box">${std}</span>
           </div>
           <span class="text-xs font-mono text-muted">▾</span>
@@ -598,10 +704,6 @@
       </details>`;
     }
 
-    /**
-     * Mounts a seamless slider + number input pair that NEVER re-renders.
-     * kind: 'temp' | 'wind' | 'raw'
-     */
     function mountSlider(container, { label, sym = '', kind = 'raw', min, max, step = 0.1, unit = '', getVal, setVal, onUpdate, sharedKey = null }) {
       const wrap = document.createElement('div');
       wrap.className = 'flex flex-col gap-1.5';
@@ -610,7 +712,7 @@
           <label class="text-xs sm:text-sm font-medium text-ink">${label} ${sym ? `<span class="font-mono text-muted font-normal">(${sym})</span>` : ''}</label>
           <div class="flex items-center gap-1.5">
             <input type="number" class="s-num w-20 px-2 py-1 text-right text-xs sm:text-sm font-mono tabular-nums rounded-md" />
-            <span class="s-unit text-xs font-mono text-muted min-w-[2.4rem]">${unit}</span>
+            <span class="s-unit text-xs font-mono text-muted min-w-[2.6rem]">${unit}</span>
           </div>
         </div>
         <input type="range" class="s-rng" />`;
@@ -619,14 +721,15 @@
       const num = wrap.querySelector('.s-num');
       const rng = wrap.querySelector('.s-rng');
       const unitEl = wrap.querySelector('.s-unit');
+      let curMin = min, curMax = max;
 
       function refreshDisplay(skipActive = false) {
         const raw = getVal();
-        let dispMin = min, dispMax = max, dispVal = raw, dispUnit = unit;
+        let dispMin = curMin, dispMax = curMax, dispVal = raw, dispUnit = unit;
         if (kind === 'temp') {
-          dispMin = U.valT(min); dispMax = U.valT(max); dispVal = U.valT(raw); dispUnit = `°${app.tempUnit}`;
+          dispMin = U.valT(curMin); dispMax = U.valT(curMax); dispVal = U.valT(raw); dispUnit = `°${app.tempUnit}`;
         } else if (kind === 'wind') {
-          dispMin = U.valV(min); dispMax = U.valV(max); dispVal = U.valV(raw); dispUnit = U.wLbl();
+          dispMin = U.valV(curMin); dispMax = U.valV(curMax); dispVal = U.valV(raw); dispUnit = U.wLbl();
         }
         const dec = step >= 1 ? 0 : step >= 0.1 ? 1 : 2;
         rng.min = dispMin; rng.max = dispMax; rng.step = step;
@@ -657,7 +760,11 @@
         onUpdate();
       });
 
-      const entry = { refreshDisplay, sharedKey, rng, num, wrap, setDisabled(d) { rng.disabled = d; num.disabled = d; } };
+      const entry = {
+        refreshDisplay, sharedKey, rng, num, wrap,
+        setDisabled(d) { rng.disabled = d; num.disabled = d; },
+        setBounds(newMin, newMax) { curMin = newMin; curMax = newMax; refreshDisplay(); }
+      };
       app.sliderRegistry.push(entry);
       refreshDisplay();
       return entry;
@@ -667,8 +774,9 @@
       app.shared[key] = val;
       if (key === 'rh') app.shared.td = M.dewPoint(app.shared.ta, val);
       if (key === 'td') app.shared.rh = M.rhFromTd(app.shared.ta, val);
+      if (key === 'ta') app.shared.td = M.dewPoint(val, app.shared.rh);
       app.sliderRegistry.forEach((s) => {
-        if (s !== sourceEntry && s.sharedKey === key) {
+        if (s !== sourceEntry && (s.sharedKey === key || (key === 'ta' && s.sharedKey === 'td'))) {
           s.refreshDisplay(true);
         }
       });
@@ -676,66 +784,150 @@
     }
 
     /**
-     * Mounts a reusable RH (%) / Dew Point (Td) toggleable moisture control
+     * Reusable Moisture Input supporting RH (%), Dew Point (Td), and optionally Direct Vapor Pressure (pa) or Direct Wet Bulb (Tw)
      */
-    function mountMoisture(container, stateObj, onUpdate, useShared = true) {
+    function mountMoisture(container, stateObj, onUpdate, opts = {}) {
+      const { useShared = true, allowPa = false, allowTw = false } = opts;
       const box = document.createElement('div');
       box.className = 'flex flex-col gap-2 pt-2 border-t hairline';
       box.innerHTML = `
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="text-xs font-mono text-muted">Moisture Input</span>
           <div class="seg-group">
             <button type="button" data-m="rh" class="m-btn seg-btn active">RH (%)</button>
-            <button type="button" data-m="td" class="m-btn seg-btn">Dew Point</button>
+            <button type="button" data-m="td" class="m-btn seg-btn">Dew Pt</button>
+            ${allowPa ? `<button type="button" data-m="pa" class="m-btn seg-btn">Vapor P</button>` : ''}
+            ${allowTw ? `<button type="button" data-m="tw" class="m-btn seg-btn">Wet Bulb</button>` : ''}
           </div>
         </div>
         <div class="m-rh-slot"></div>
-        <div class="m-td-slot hidden"></div>`;
+        <div class="m-td-slot hidden"></div>
+        ${allowPa ? `<div class="m-pa-slot hidden"></div>` : ''}
+        ${allowTw ? `<div class="m-tw-slot hidden"></div>` : ''}`;
       container.appendChild(box);
 
       const rhSlot = box.querySelector('.m-rh-slot');
       const tdSlot = box.querySelector('.m-td-slot');
+      const paSlot = allowPa ? box.querySelector('.m-pa-slot') : null;
+      const twSlot = allowTw ? box.querySelector('.m-tw-slot') : null;
+
+      let paSlider = null, twSlider = null;
 
       const rhSlider = mountSlider(rhSlot, {
-        label: 'Relative Humidity', sym: 'RH', kind: 'raw', min: 5, max: 100, step: 1, unit: '%',
+        label: 'Relative Humidity', sym: 'RH', kind: 'raw', min: 1, max: 100, step: 1, unit: '%',
         sharedKey: useShared ? 'rh' : null,
         getVal: () => stateObj.rh,
-        setVal: (v) => { stateObj.rh = v; stateObj.td = M.dewPoint(stateObj.ta, v); tdSlider.refreshDisplay(true); },
+        setVal: (v) => {
+          stateObj.rh = v;
+          stateObj.td = M.dewPoint(stateObj.ta, v);
+          stateObj.pa = M.eaHpa(stateObj.ta, v);
+          stateObj.twDirect = M.psychroTw(stateObj.ta, v, stateObj.pressure || 1013.25);
+          tdSlider.refreshDisplay(true);
+          if (paSlider) paSlider.refreshDisplay(true);
+          if (twSlider) twSlider.refreshDisplay(true);
+        },
         onUpdate
       });
+
       const tdSlider = mountSlider(tdSlot, {
-        label: 'Dew Point Temp', sym: 'Td', kind: 'temp', min: -30, max: 35, step: 0.1, unit: '°C',
+        label: 'Dew Point Temp', sym: 'Td', kind: 'temp', min: -50, max: 40, step: 0.1, unit: '°C',
         sharedKey: useShared ? 'td' : null,
         getVal: () => stateObj.td,
-        setVal: (v) => { stateObj.td = Math.min(stateObj.ta, v); stateObj.rh = M.rhFromTd(stateObj.ta, stateObj.td); rhSlider.refreshDisplay(true); },
+        setVal: (v) => {
+          stateObj.td = v;
+          stateObj.rh = M.rhFromTd(stateObj.ta, v, false);
+          stateObj.pa = M.esWaterHpa(v);
+          stateObj.twDirect = M.psychroTw(stateObj.ta, stateObj.rh, stateObj.pressure || 1013.25);
+          rhSlider.refreshDisplay(true);
+          if (paSlider) paSlider.refreshDisplay(true);
+          if (twSlider) twSlider.refreshDisplay(true);
+        },
         onUpdate
       });
 
-      box.querySelectorAll('.m-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          stateObj.humMode = btn.dataset.m;
-          box.querySelectorAll('.m-btn').forEach((b) => b.classList.toggle('active', b === btn));
-          rhSlot.classList.toggle('hidden', stateObj.humMode !== 'rh');
-          tdSlot.classList.toggle('hidden', stateObj.humMode !== 'td');
-          rhSlider.refreshDisplay();
-          tdSlider.refreshDisplay();
-          onUpdate();
+      if (allowPa) {
+        if (stateObj.pa === undefined) stateObj.pa = M.eaHpa(stateObj.ta, stateObj.rh);
+        paSlider = mountSlider(paSlot, {
+          label: 'Vapor Pressure', sym: 'pa', kind: 'raw', min: 0.1, max: 60, step: 0.1, unit: 'hPa',
+          getVal: () => stateObj.pa,
+          setVal: (v) => {
+            stateObj.pa = Math.max(0.01, v);
+            stateObj.rh = Math.max(0.1, Math.min(100, (stateObj.pa / M.esWaterHpa(stateObj.ta)) * 100));
+            stateObj.td = M.dewPointFromEa(stateObj.pa);
+            rhSlider.refreshDisplay(true);
+            tdSlider.refreshDisplay(true);
+          },
+          onUpdate
         });
-      });
+      }
 
-      return { rhSlider, tdSlider };
+      if (allowTw) {
+        if (stateObj.twDirect === undefined) stateObj.twDirect = M.psychroTw(stateObj.ta, stateObj.rh, stateObj.pressure || 1013.25);
+        twSlider = mountSlider(twSlot, {
+          label: 'Direct Wet Bulb Temp', sym: 'Tw', kind: 'temp', min: -30, max: 45, step: 0.1, unit: '°C',
+          getVal: () => stateObj.twDirect,
+          setVal: (v) => {
+            stateObj.twDirect = v;
+            const ea = M.eaFromTw(stateObj.ta, v, stateObj.pressure || 1013.25);
+            stateObj.pa = ea;
+            stateObj.rh = Math.max(0.1, Math.min(100, (ea / M.esWaterHpa(stateObj.ta)) * 100));
+            stateObj.td = M.dewPointFromEa(ea);
+            rhSlider.refreshDisplay(true);
+            tdSlider.refreshDisplay(true);
+          },
+          onUpdate
+        });
+      }
+
+      function setMode(m) {
+        stateObj.humMode = m;
+        box.querySelectorAll('.m-btn').forEach((b) => b.classList.toggle('active', b.dataset.m === m));
+        rhSlot.classList.toggle('hidden', m !== 'rh');
+        tdSlot.classList.toggle('hidden', m !== 'td');
+        if (paSlot) paSlot.classList.toggle('hidden', m !== 'pa');
+        if (twSlot) twSlot.classList.toggle('hidden', m !== 'tw');
+        rhSlider.refreshDisplay();
+        tdSlider.refreshDisplay();
+        if (paSlider) paSlider.refreshDisplay();
+        if (twSlider) twSlider.refreshDisplay();
+        onUpdate();
+      }
+
+      box.querySelectorAll('.m-btn').forEach((btn) => btn.addEventListener('click', () => setMode(btn.dataset.m)));
+      return { rhSlider, tdSlider, paSlider, twSlider, setMode };
     }
 
-    function createView(id, title, subtitle) {
+    function createView(id, title, subtitle, onReset = null) {
       const sec = document.createElement('section');
       sec.id = `view-${id}`;
       sec.className = 'view';
       if (title) {
-        sec.innerHTML = `<div class="mb-6"><h1 class="text-xl sm:text-2xl font-semibold tracking-tight">${title}</h1><p class="text-xs sm:text-sm text-muted mt-0.5">${subtitle}</p></div>`;
+        sec.innerHTML = `
+          <div class="mb-6 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-semibold tracking-tight">${title}</h1>
+              <p class="text-xs sm:text-sm text-muted mt-0.5">${subtitle}</p>
+            </div>
+            <button type="button" class="view-reset-btn hidden px-3 py-1.5 rounded-lg subtle-box text-xs font-medium text-ink hover:opacity-80 transition-opacity inline-flex items-center gap-1.5 shrink-0">
+              <span>↺</span><span>Reset</span>
+            </button>
+          </div>`;
       }
       document.getElementById('workspace').appendChild(sec);
       app.views[id] = sec;
+      if (onReset) attachReset(sec, onReset);
       return sec;
+    }
+
+    function attachReset(sec, fn) {
+      const btn = sec.querySelector('.view-reset-btn');
+      if (!btn) return;
+      btn.classList.remove('hidden');
+      btn.addEventListener('click', () => {
+        fn();
+        app.sliderRegistry.forEach((s) => s.refreshDisplay());
+        app.updaters.forEach((u) => u());
+      });
     }
 
     // =========================================================================
@@ -746,16 +938,16 @@
       sec.innerHTML = `
         <div class="flex flex-col gap-8">
           <div class="flex flex-col gap-2">
-            <span class="text-xs font-mono uppercase tracking-widest text-muted">ISO &amp; WMO Standards · 20 Calculators</span>
-            <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Meteorological &amp; Biometeorological Suite</h1>
-            <p class="text-sm text-muted max-w-2xl">Precision thermal comfort, heat stress, atmospheric thermodynamics, and unit conversions built to ISO 7243, ISO 7726, ISO 7730, ISO 9886, ISO 2533, and WMO standards.</p>
+            <span class="text-xs font-mono uppercase tracking-widest text-muted">ISO · WMO · FAO-56 · NEXRAD · 28 Calculators</span>
+            <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">meteoClimiculator</h1>
+            <p class="text-sm text-muted max-w-2xl">World-class biometeorology, atmospheric thermodynamics, winter &amp; fog diagnostics, environmental land physics, and NEXRAD dual-pol radar tools.</p>
           </div>
 
           <!-- Quick Atmospheric Conditions Strip -->
           <div class="card p-5 sm:p-6 flex flex-col gap-5">
             <div class="flex items-center justify-between border-b hairline pb-3">
               <span class="text-xs font-mono uppercase tracking-wider text-muted font-medium">Quick Atmospheric Conditions (Live Preview)</span>
-              <span class="text-[11px] font-mono text-muted">Synced across suite</span>
+              <button type="button" id="home-reset" class="px-2.5 py-1 rounded-md subtle-box text-xs font-medium hover:opacity-80">↺ Reset</button>
             </div>
             <div id="home-sliders" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-4 border-t hairline">
@@ -764,7 +956,7 @@
               <div class="subtle-box rounded-lg p-3"><div class="text-[11px] text-muted">Heat Index</div><div id="hq-hi" class="text-lg font-mono font-semibold tabular-nums mt-0.5">--</div></div>
               <div class="subtle-box rounded-lg p-3"><div class="text-[11px] text-muted">Wind Chill</div><div id="hq-wc" class="text-lg font-mono font-semibold tabular-nums mt-0.5">--</div></div>
               <div class="subtle-box rounded-lg p-3"><div class="text-[11px] text-muted">Dew Point</div><div id="hq-td" class="text-lg font-mono font-semibold tabular-nums mt-0.5">--</div></div>
-              <div class="subtle-box rounded-lg p-3"><div class="text-[11px] text-muted">Vapor Press.</div><div id="hq-ea" class="text-lg font-mono font-semibold tabular-nums mt-0.5">--</div></div>
+              <div class="subtle-box rounded-lg p-3"><div class="text-[11px] text-muted">RH over Ice</div><div id="hq-rhi" class="text-lg font-mono font-semibold tabular-nums mt-0.5">--</div></div>
             </div>
           </div>
 
@@ -773,18 +965,18 @@
             <h2 class="text-xs font-mono uppercase tracking-wider text-muted font-medium mb-3">Popular Calculators</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               ${[
-                ['utci', 'UTCI', 'COST 730', 'Universal Thermal Climate Index with 6th-degree polynomial loader.'],
-                ['wbgt', 'WBT & WBGT', 'ISO 7243', 'Flagship Outdoor & Shaded WBGT, Custom Weighting, HKHI & Globe Temp.'],
-                ['hi', 'Heat Index', 'NWS', 'Rothfusz regression with RH% or Dew Point input & hazard levels.'],
-                ['wc', 'Wind Chill', 'JAG/TI 2001', 'North American Wind Chill with cutoff override & frostbite risk.'],
-                ['psychro', 'Psychrometrics', 'WMO / Buck', 'Dew point, frost point, vapor pressure, VPD, mixing ratio & Tv.'],
-                ['thermo', 'Thermodynamics', 'Bolton 1980', 'Potential temp θ, θe, θw, LCL height/pressure & lapse rates.'],
-                ['baro', 'Barometry & ISA', 'ISO 2533', 'Sea-level pressure, QNH, density altitude & Standard Atmosphere.'],
-                ['converter', 'Unit Converter', 'Bidirectional', 'Instant conversions across Temp, Wind, Pressure, Radiation & Moisture.'],
+                ['wbgt', 'WBT & WBGT', 'ISO 7243', 'Natural/Psychro Tw toggle, Shaded WBGT, Custom Weights & Lat/Lon Solar.'],
+                ['utci', 'UTCI', 'COST 730', 'Universal Thermal Climate Index with Direct Vapor Pressure & 6th-Deg Poly.'],
+                ['psychro', 'Psychrometrics', 'WMO', 'Dew/Frost Point, RHi (>100% ice supersaturation) & Depressions.'],
+                ['thermo', 'Thermodynamics', 'Bolton 1980', 'θ, θv, θe, exact θw, Dew/Wet-Bulb Depressions, LCL & Lapse Rates.'],
+                ['fog', 'Fog & Ice Fog', 'Weather', 'Radiation, Advection, Freezing Fog & Ice Fog likelihood + visibility.'],
+                ['snow', 'Winter & Snow SLR', 'Winter', 'Kuchera Snow-to-Liquid Ratio, SWE, DGZ efficiency & Snow Load.'],
+                ['nexrad_rain', 'NEXRAD Rain Rate', 'Dual-Pol', 'Z-R, R(Z, Zdr) & R(Kdp) radar rainfall rates & accumulations.'],
+                ['nexrad_hca', 'Dual-Pol HCA & TDS', 'NEXRAD', 'Hydrometeor precip type diagnostic, hail, bright band & tornado debris.'],
               ].map(([id, name, tag, desc]) => `
-                <button type="button" data-nav="${id}" class="card p-5 text-left hover:border-blue-500 transition-colors flex flex-col gap-2 group">
+                <button type="button" data-nav="${id}" class="card p-5 text-left hover:border-[#0f62fe] transition-colors flex flex-col gap-2 group">
                   <div class="flex items-center justify-between w-full">
-                    <span class="font-semibold text-sm group-hover:text-blue-600 dark:group-hover:text-blue-400">${name}</span>
+                    <span class="font-semibold text-sm group-hover:text-[#0f62fe]">${name}</span>
                     <span class="text-[10px] font-mono px-2 py-0.5 rounded subtle-box text-muted">${tag}</span>
                   </div>
                   <p class="text-xs text-muted leading-relaxed">${desc}</p>
@@ -796,7 +988,7 @@
       const slBox = sec.querySelector('#home-sliders');
       const update = () => {
         const { ta, rh, v, solar } = app.shared;
-        const es = M.esHpa(ta), ea = M.eaHpa(ta, rh), td = M.dewPoint(ta, rh);
+        const es = M.esWaterHpa(ta), ea = M.eaHpa(ta, rh), td = M.dewPoint(ta, rh), rhi = M.rhiFromEa(ta, ea);
         const tg = M.blackGlobe(ta, v, solar, 55);
         const tnwb = M.naturalTw(ta, rh, v, solar, tg);
         const wbgt = 0.7 * tnwb + 0.2 * tg + 0.1 * ta;
@@ -808,27 +1000,35 @@
         sec.querySelector('#hq-hi').textContent = U.fmtT(hi);
         sec.querySelector('#hq-wc').textContent = U.fmtT(wc);
         sec.querySelector('#hq-td').textContent = U.fmtT(td);
-        sec.querySelector('#hq-ea').textContent = `${ea.toFixed(1)} hPa`;
+        sec.querySelector('#hq-rhi').textContent = `${rhi.toFixed(1)}%`;
       };
-      mountSlider(slBox, { label:'Air Temp', sym:'Ta', kind:'temp', min:-40, max:50, step:0.1, sharedKey:'ta', getVal:()=>app.shared.ta, setVal:v=>app.shared.ta=v, onUpdate:update });
-      mountSlider(slBox, { label:'Relative Humidity', sym:'RH', kind:'raw', min:5, max:100, step:1, unit:'%', sharedKey:'rh', getVal:()=>app.shared.rh, setVal:v=>app.shared.rh=v, onUpdate:update });
-      mountSlider(slBox, { label:'Wind Speed', sym:'v', kind:'wind', min:0.1, max:20, step:0.1, sharedKey:'v', getVal:()=>app.shared.v, setVal:v=>app.shared.v=v, onUpdate:update });
+      mountSlider(slBox, { label:'Air Temp', sym:'Ta', kind:'temp', min:-50, max:55, step:0.1, sharedKey:'ta', getVal:()=>app.shared.ta, setVal:v=>app.shared.ta=v, onUpdate:update });
+      mountSlider(slBox, { label:'Relative Humidity', sym:'RH', kind:'raw', min:1, max:100, step:1, unit:'%', sharedKey:'rh', getVal:()=>app.shared.rh, setVal:v=>app.shared.rh=v, onUpdate:update });
+      mountSlider(slBox, { label:'Wind Speed', sym:'v', kind:'wind', min:0.1, max:25, step:0.1, sharedKey:'v', getVal:()=>app.shared.v, setVal:v=>app.shared.v=v, onUpdate:update });
+      sec.querySelector('#home-reset').addEventListener('click', () => {
+        Object.assign(app.shared, { ta: 25.0, rh: 60, td: 16.7, tr: 35.0, v: 2.0, solar: 650, pressure: 1013.25 });
+        app.sliderRegistry.forEach(s => s.refreshDisplay());
+        app.updaters.forEach(fn => fn());
+      });
       app.updaters.push(update);
       update();
     }
 
     // =========================================================================
-    // 5. MOUNT FLAGSHIP WBT & WBGT TAB (ISO 7243 & ISO 7726)
+    // 5. MOUNT FLAGSHIP WBT & WBGT TAB (ISO 7243, Natural/Psychro Toggle, Direct Tw, Lat/Lon Solar)
     // =========================================================================
     function mountWBGT() {
-      const sec = createView('wbgt', 'Wet Bulb & WBGT Suite', 'ISO 7243 & ISO 7726 — Outdoor, Shaded, Custom Weighting, HKHI & Black Globe Physics');
-      const st = {
-        ta: app.shared.ta, rh: app.shared.rh, td: app.shared.td, humMode: 'rh',
-        v: app.shared.v, vHeight: '2m', solar: app.shared.solar, elev: 55, pressure: app.shared.pressure,
+      const sec = createView('wbgt', 'Wet Bulb & WBGT Suite', 'ISO 7243 & ISO 7726 — Natural/Psychrometric Toggle, Direct Wet Bulb, Shaded WBGT & Lat/Lon Solar');
+      const DEF = () => ({
+        ta: 30.0, rh: 60, td: 21.4, twDirect: 24.0, humMode: 'rh',
+        wbType: 'natural', // 'natural' (default) | 'psychro'
+        v: 1.5, vHeight: '2m', solar: 650, elev: 55, pressure: 1013.25,
         tgMode: 'auto', tgManual: 42,
         wWB: 0.70, wGlobe: 0.20, wDB: 0.10, wOffset: 0.0, preset: 'default',
-        metClass: 2, accl: true, cav: 0, riskScale: 'iso'
-      };
+        metClass: 2, accl: true, cav: 0, riskScale: 'iso',
+        useGeoSolar: false, lat: 41.88, lon: -87.63, dateStr: '2026-07-15', timeStr: '13:00', cloudPct: 10
+      });
+      const st = DEF();
 
       const body = document.createElement('div');
       body.className = 'flex flex-col gap-6';
@@ -836,8 +1036,8 @@
         <!-- TWO BIG HERO BOXES: OUTDOOR WBGT + SHADED WBGT -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div class="card p-6 flex flex-col gap-3">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-mono uppercase tracking-wider text-muted font-medium">Outdoor WBGT (Active Formula)</span>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-mono uppercase tracking-wider text-muted font-medium">Outdoor WBGT (<span id="wb-type-tag">Natural Tₙwᵦ</span>)</span>
               <span id="wb-eff-lbl" class="text-xs font-mono text-muted">Eff (+CAV): --</span>
             </div>
             <div class="flex items-baseline gap-3">
@@ -860,7 +1060,35 @@
               <span id="wb-shd-alt" class="ml-auto text-sm font-mono text-muted tabular-nums">--</span>
             </div>
             <div id="wb-shd-badge"></div>
-            <div class="text-xs text-muted">Represents shaded/indoor radiant equilibrium (T<sub>g</sub> ≈ T<sub>a</sub>, solar = 0 W/m²).</div>
+            <div class="text-xs text-muted">Shaded/indoor radiant equilibrium (T<sub>g</sub> ≈ T<sub>a</sub>, solar = 0 W/m²).</div>
+          </div>
+        </div>
+
+        <!-- LATITUDE / LONGITUDE / DATE / TIME SOLAR ESTIMATOR HERO BOX -->
+        <div class="card p-5 flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-mono uppercase tracking-wider text-muted font-semibold">Solar Irradiance &amp; Elevation Estimator (Location &amp; Time)</div>
+              <div class="text-xs text-muted mt-0.5">Unsure of solar W/m²? Enable auto-estimate from coordinates, date, local time &amp; cloud cover.</div>
+            </div>
+            <div class="flex items-center gap-3">
+              <button type="button" id="wb-now-btn" class="px-2.5 py-1 rounded-lg subtle-box text-xs font-medium hover:opacity-80">Now</button>
+              <label class="inline-flex items-center gap-2 text-xs font-medium cursor-pointer select-none px-3 py-1.5 rounded-lg subtle-box">
+                <input id="wb-use-geo" type="checkbox" class="cursor-pointer" />
+                <span>Auto-Feed Solar into WBGT</span>
+              </label>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 items-end">
+            <div class="flex flex-col gap-1"><label class="text-[11px] font-mono text-muted">Latitude (°)</label><input id="wb-lat" type="number" step="0.01" value="41.88" class="px-2.5 py-1.5 rounded-lg text-xs font-mono" /></div>
+            <div class="flex flex-col gap-1"><label class="text-[11px] font-mono text-muted">Longitude (°)</label><input id="wb-lon" type="number" step="0.01" value="-87.63" class="px-2.5 py-1.5 rounded-lg text-xs font-mono" /></div>
+            <div class="flex flex-col gap-1"><label class="text-[11px] font-mono text-muted">Date</label><input id="wb-date" type="date" value="2026-07-15" class="px-2.5 py-1.5 rounded-lg text-xs font-mono" /></div>
+            <div class="flex flex-col gap-1"><label class="text-[11px] font-mono text-muted">Local Time</label><input id="wb-time" type="time" value="13:00" class="px-2.5 py-1.5 rounded-lg text-xs font-mono" /></div>
+            <div class="flex flex-col gap-1"><label class="text-[11px] font-mono text-muted">Cloud Cover (%)</label><input id="wb-cld" type="number" min="0" max="100" step="5" value="10" class="px-2.5 py-1.5 rounded-lg text-xs font-mono" /></div>
+            <div class="subtle-box rounded-lg px-3 py-1.5 text-xs font-mono">
+              <div class="text-[10px] text-muted">Est. Solar / Elev</div>
+              <div id="wb-geo-out" class="font-semibold tabular-nums">--</div>
+            </div>
           </div>
         </div>
 
@@ -868,7 +1096,14 @@
           <!-- LEFT COLUMN: Inputs -->
           <div class="lg:col-span-5 flex flex-col gap-5">
             <div class="card p-5 flex flex-col gap-4">
-              <h2 class="text-xs font-mono uppercase tracking-wider text-muted font-medium border-b hairline pb-2.5">Meteorological Inputs</h2>
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b hairline pb-2.5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-muted font-medium">Meteorological Inputs</h2>
+                <!-- NATURAL VS PSYCHROMETRIC WET BULB TOGGLE -->
+                <div class="seg-group" title="Select Wet Bulb basis for WBGT">
+                  <button type="button" data-wbt="natural" class="wb-wbt seg-btn active">Natural Tw</button>
+                  <button type="button" data-wbt="psychro" class="wb-wbt seg-btn">Psychro Tw</button>
+                </div>
+              </div>
               <div id="wb-sl-ta"></div>
               <div id="wb-sl-moist"></div>
               <div class="pt-2 border-t hairline flex flex-col gap-2">
@@ -900,9 +1135,7 @@
 
             <!-- ISO 7243 Workplace Settings -->
             <div class="card p-5 flex flex-col gap-3.5">
-              <div class="flex items-center justify-between border-b hairline pb-2">
-                <h2 class="text-xs font-mono uppercase tracking-wider text-muted font-medium">ISO 7243 Workplace &amp; Risk Scale</h2>
-              </div>
+              <h2 class="text-xs font-mono uppercase tracking-wider text-muted font-medium border-b hairline pb-2">ISO 7243 Workplace &amp; Risk Scale</h2>
               <div class="seg-group self-start">
                 <button type="button" data-rs="iso" class="wb-rs seg-btn active">ISO 7243</button>
                 <button type="button" data-rs="us" class="wb-rs seg-btn">US Flag</button>
@@ -941,7 +1174,6 @@
 
           <!-- RIGHT COLUMN: Custom Weighting Panel + Detailed Diagnostics -->
           <div class="lg:col-span-7 flex flex-col gap-5">
-            <!-- FORMULA WEIGHTING PRESET & CUSTOM SLIDERS CARD -->
             <div class="card p-5 sm:p-6 flex flex-col gap-4">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-mono uppercase tracking-wider text-muted font-semibold">Formula Weighting Preset</span>
@@ -954,36 +1186,17 @@
                 <option value="custom">Custom Weighting</option>
               </select>
               <div class="flex flex-col gap-3.5 pt-1">
-                <div class="grid grid-cols-12 items-center gap-3">
-                  <span class="col-span-2 text-xs sm:text-sm font-semibold">WB</span>
-                  <div class="col-span-8"><input id="w-sl-wb" type="range" min="0" max="1" step="0.01" value="0.70" /></div>
-                  <span id="w-val-wb" class="col-span-2 text-right font-mono text-sm tabular-nums">0.70</span>
-                </div>
-                <div class="grid grid-cols-12 items-center gap-3">
-                  <span class="col-span-2 text-xs sm:text-sm font-semibold">Globe</span>
-                  <div class="col-span-8"><input id="w-sl-gl" type="range" min="0" max="1" step="0.01" value="0.20" /></div>
-                  <span id="w-val-gl" class="col-span-2 text-right font-mono text-sm tabular-nums">0.20</span>
-                </div>
-                <div class="grid grid-cols-12 items-center gap-3">
-                  <span class="col-span-2 text-xs sm:text-sm font-semibold">DB</span>
-                  <div class="col-span-8"><input id="w-sl-db" type="range" min="0" max="1" step="0.01" value="0.10" /></div>
-                  <span id="w-val-db" class="col-span-2 text-right font-mono text-sm tabular-nums">0.10</span>
-                </div>
-                <div class="grid grid-cols-12 items-center gap-3">
-                  <span class="col-span-2 text-xs sm:text-sm font-semibold">Offset</span>
-                  <div class="col-span-8"><input id="w-sl-off" type="range" min="-5" max="5" step="0.1" value="0" /></div>
-                  <span id="w-val-off" class="col-span-2 text-right font-mono text-sm tabular-nums">0.0</span>
-                </div>
+                <div class="grid grid-cols-12 items-center gap-3"><span class="col-span-2 text-xs sm:text-sm font-semibold">WB</span><div class="col-span-8"><input id="w-sl-wb" type="range" min="0" max="1" step="0.01" value="0.70" /></div><span id="w-val-wb" class="col-span-2 text-right font-mono text-sm tabular-nums">0.70</span></div>
+                <div class="grid grid-cols-12 items-center gap-3"><span class="col-span-2 text-xs sm:text-sm font-semibold">Globe</span><div class="col-span-8"><input id="w-sl-gl" type="range" min="0" max="1" step="0.01" value="0.20" /></div><span id="w-val-gl" class="col-span-2 text-right font-mono text-sm tabular-nums">0.20</span></div>
+                <div class="grid grid-cols-12 items-center gap-3"><span class="col-span-2 text-xs sm:text-sm font-semibold">DB</span><div class="col-span-8"><input id="w-sl-db" type="range" min="0" max="1" step="0.01" value="0.10" /></div><span id="w-val-db" class="col-span-2 text-right font-mono text-sm tabular-nums">0.10</span></div>
+                <div class="grid grid-cols-12 items-center gap-3"><span class="col-span-2 text-xs sm:text-sm font-semibold">Offset</span><div class="col-span-8"><input id="w-sl-off" type="range" min="-5" max="5" step="0.1" value="0" /></div><span id="w-val-off" class="col-span-2 text-right font-mono text-sm tabular-nums">0.0</span></div>
               </div>
-              <div id="wb-live-eq" class="text-xs font-mono subtle-box rounded-lg px-3 py-2 text-muted">
-                WBGT = 0.70·Tₙwᵦ + 0.20·T₉ + 0.10·Tₐ + 0.0
-              </div>
+              <div id="wb-live-eq" class="text-xs font-mono subtle-box rounded-lg px-3 py-2 text-muted">WBGT = 0.70·Tₙwᵦ + 0.20·T₉ + 0.10·Tₐ + 0.0</div>
             </div>
 
-            <!-- Secondary Diagnostic Grid -->
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
-              <div class="card p-4"><div class="text-[11px] font-mono text-muted">Indoor WBGT</div><div id="wb-d-in" class="text-xl font-mono font-semibold mt-1 tabular-nums">--</div><div class="text-[10px] text-muted mt-0.5">0.7·Tₙwᵦ + 0.3·T₉</div></div>
-              <div class="card p-4"><div class="text-[11px] font-mono text-muted">Hong Kong HI (HKHI)</div><div id="wb-d-hkhi" class="text-xl font-mono font-semibold mt-1 tabular-nums">--</div><div class="text-[10px] text-muted mt-0.5">0.8·Tₙwᵦ+0.15·T₉+0.05·Tₐ</div></div>
+              <div class="card p-4"><div class="text-[11px] font-mono text-muted">Indoor WBGT</div><div id="wb-d-in" class="text-xl font-mono font-semibold mt-1 tabular-nums">--</div><div class="text-[10px] text-muted mt-0.5">0.7·T<sub>wb</sub> + 0.3·T<sub>g</sub></div></div>
+              <div class="card p-4"><div class="text-[11px] font-mono text-muted">Hong Kong HI (HKHI)</div><div id="wb-d-hkhi" class="text-xl font-mono font-semibold mt-1 tabular-nums">--</div><div class="text-[10px] text-muted mt-0.5">0.8·T<sub>wb</sub>+0.15·T<sub>g</sub>+0.05·T<sub>a</sub></div></div>
               <div class="card p-4"><div class="text-[11px] font-mono text-muted">Psychrometric T<sub>w</sub></div><div id="wb-d-tw" class="text-xl font-mono font-semibold mt-1 tabular-nums">--</div><div id="wb-d-stull" class="text-[10px] font-mono text-muted mt-0.5">Stull: --</div></div>
               <div class="card p-4"><div class="text-[11px] font-mono text-muted">Natural Wet Bulb</div><div id="wb-d-tnwb" class="text-xl font-mono font-semibold mt-1 tabular-nums">--</div><div class="text-[10px] text-muted mt-0.5">Unshielded wick</div></div>
               <div class="card p-4"><div class="text-[11px] font-mono text-muted">Black Globe (T<sub>g</sub>)</div><div id="wb-d-tg" class="text-xl font-mono font-semibold mt-1 tabular-nums">--</div><div class="text-[10px] text-muted mt-0.5">150 mm matte black</div></div>
@@ -991,7 +1204,7 @@
             </div>
 
             ${formulaFooter('WBGT, Shaded WBGT & HKHI', 'ISO 7243:2017 · ISO 7726 · HKO',
-              'WBGT<sub>out</sub> = w<sub>WB</sub>·T<sub>nwb</sub> + w<sub>G</sub>·T<sub>g</sub> + w<sub>DB</sub>·T<sub>a</sub> + Offset<br/>WBGT<sub>shaded</sub> = 0.7·T<sub>w</sub> + 0.3·T<sub>a</sub><br/>HKHI = 0.8·T<sub>nwb</sub> + 0.15·T<sub>g</sub> + 0.05·T<sub>a</sub>')}
+              'WBGT<sub>out</sub> = w<sub>WB</sub>·T<sub>wb</sub> + w<sub>G</sub>·T<sub>g</sub> + w<sub>DB</sub>·T<sub>a</sub> + Offset (T<sub>wb</sub> = T<sub>nwb</sub> or Psychro T<sub>w</sub>)<br/>WBGT<sub>shaded</sub> = 0.7·T<sub>w</sub> + 0.3·T<sub>a</sub>')}
           </div>
         </div>`;
       sec.appendChild(body);
@@ -1025,22 +1238,45 @@
         return ['HKO Black (≥ 32)', 'extreme', 'Extreme heat stress; suspend heavy labor.'];
       }
 
-      const update = () => {
-        if (app.sync) { st.ta = app.shared.ta; st.rh = app.shared.rh; st.td = app.shared.td; st.v = app.shared.v; st.solar = app.shared.solar; st.pressure = app.shared.pressure; }
-        const v2m = st.vHeight === '10m' ? st.v / M.LOG_10_2 : st.v;
-        const tw = M.psychroTw(st.ta, st.rh, st.pressure);
-        const twStull = M.stullTw(st.ta, st.rh);
-        const tgAuto = M.blackGlobe(st.ta, v2m, st.solar, st.elev);
-        const tg = st.tgMode === 'auto' ? tgAuto : st.tgManual;
-        const tnwb = M.naturalTw(st.ta, st.rh, v2m, st.solar, tg, st.pressure);
+      function computeGeoSolar() {
+        const d = new Date((st.dateStr || '2026-07-15') + 'T12:00:00');
+        const start = new Date(d.getFullYear(), 0, 0);
+        const doy = Math.max(1, Math.min(365, Math.floor((d - start) / 86400000)));
+        const [hh, mm] = (st.timeStr || '13:00').split(':').map(Number);
+        const hr = (hh || 12) + (mm || 0) / 60;
+        return M.solarPosition(st.lat, st.lon, doy, hr, st.cloudPct / 100);
+      }
 
-        const wbgtOut = st.wWB * tnwb + st.wGlobe * tg + st.wDB * st.ta + st.wOffset;
+      let slSolar, slElev;
+      const update = () => {
+        if (app.sync && st.humMode !== 'tw') {
+          st.ta = app.shared.ta; st.rh = app.shared.rh; st.td = app.shared.td; st.v = app.shared.v; st.pressure = app.shared.pressure;
+          if (!st.useGeoSolar) st.solar = app.shared.solar;
+        }
+        const geo = computeGeoSolar();
+        sec.querySelector('#wb-geo-out').textContent = `${geo.ghi.toFixed(0)} W/m² · ${geo.elev.toFixed(1)}°`;
+        const effSolar = st.useGeoSolar ? geo.ghi : st.solar;
+        const effElev = st.useGeoSolar ? Math.max(0, geo.elev) : st.elev;
+
+        const v2m = st.vHeight === '10m' ? st.v / M.LOG_10_2 : st.v;
+        const tw = st.humMode === 'tw' ? st.twDirect : M.psychroTw(st.ta, st.rh, st.pressure);
+        const twStull = M.stullTw(st.ta, st.rh);
+        const tgAuto = M.blackGlobe(st.ta, v2m, effSolar, effElev);
+        const tg = st.tgMode === 'auto' ? tgAuto : st.tgManual;
+        const tnwb = M.naturalTw(st.ta, st.rh, v2m, effSolar, tg, st.pressure, st.humMode === 'tw' ? st.twDirect : null);
+
+        // Toggle between Natural Wet Bulb (default) and Psychrometric Wet Bulb
+        const activeWB = st.wbType === 'natural' ? tnwb : tw;
+        const wbSym = st.wbType === 'natural' ? 'Tₙwᵦ' : 'Tw';
+
+        const wbgtOut = st.wWB * activeWB + st.wGlobe * tg + st.wDB * st.ta + st.wOffset;
         const wbgtShaded = 0.7 * tw + 0.3 * st.ta;
-        const wbgtIn = 0.7 * tnwb + 0.3 * tg;
-        const hkhi = 0.8 * tnwb + 0.15 * tg + 0.05 * st.ta;
+        const wbgtIn = 0.7 * activeWB + 0.3 * tg;
+        const hkhi = 0.8 * activeWB + 0.15 * tg + 0.05 * st.ta;
         const ea = M.eaHpa(st.ta, st.rh);
         const td = M.dewPoint(st.ta, st.rh);
 
+        sec.querySelector('#wb-type-tag').textContent = st.wbType === 'natural' ? 'Natural Tₙwᵦ' : 'Psychrometric Tw';
         sec.querySelector('#wb-out-val').textContent = U.valT(wbgtOut).toFixed(1);
         sec.querySelector('#wb-out-unit').textContent = `°${app.tempUnit}`;
         sec.querySelector('#wb-out-alt').textContent = U.fmtTAlt(wbgtOut);
@@ -1068,74 +1304,106 @@
 
         const sum = st.wWB + st.wGlobe + st.wDB;
         sec.querySelector('#wb-w-sum').textContent = `Σ = ${sum.toFixed(2)}`;
-        sec.querySelector('#wb-live-eq').textContent = `WBGT = ${st.wWB.toFixed(2)}·Tₙwᵦ + ${st.wGlobe.toFixed(2)}·T₉ + ${st.wDB.toFixed(2)}·Tₐ ${st.wOffset >= 0 ? '+' : '−'} ${Math.abs(st.wOffset).toFixed(1)}`;
+        sec.querySelector('#wb-live-eq').textContent = `WBGT = ${st.wWB.toFixed(2)}·${wbSym} + ${st.wGlobe.toFixed(2)}·T₉ + ${st.wDB.toFixed(2)}·Tₐ ${st.wOffset >= 0 ? '+' : '−'} ${Math.abs(st.wOffset).toFixed(1)}`;
       };
 
-      mountSlider(sec.querySelector('#wb-sl-ta'), { label:'Air Temperature', sym:'Ta', kind:'temp', min:-10, max:55, step:0.1, sharedKey:'ta', getVal:()=>st.ta, setVal:v=>st.ta=v, onUpdate:update });
-      mountMoisture(sec.querySelector('#wb-sl-moist'), st, update, true);
-      mountSlider(sec.querySelector('#wb-sl-v'), { label:'Wind Speed', sym:'v', kind:'wind', min:0.1, max:15, step:0.1, sharedKey:'v', getVal:()=>st.v, setVal:v=>st.v=v, onUpdate:update });
-      mountSlider(sec.querySelector('#wb-sl-solar'), { label:'Solar Irradiance', sym:'S', kind:'raw', min:0, max:1200, step:10, unit:'W/m²', sharedKey:'solar', getVal:()=>st.solar, setVal:v=>st.solar=v, onUpdate:update });
-      mountSlider(sec.querySelector('#wb-sl-elev'), { label:'Solar Elevation', sym:'α', kind:'raw', min:5, max:90, step:1, unit:'deg', getVal:()=>st.elev, setVal:v=>st.elev=v, onUpdate:update });
-      mountSlider(sec.querySelector('#wb-sl-press'), { label:'Pressure', sym:'P', kind:'raw', min:700, max:1060, step:0.5, unit:'hPa', sharedKey:'pressure', getVal:()=>st.pressure, setVal:v=>st.pressure=v, onUpdate:update });
-      mountSlider(sec.querySelector('#wb-sl-tgman'), { label:'Manual Globe Temp', sym:'Tg', kind:'temp', min:-10, max:85, step:0.1, getVal:()=>st.tgManual, setVal:v=>st.tgManual=v, onUpdate:update });
+      mountSlider(sec.querySelector('#wb-sl-ta'), { label:'Air Temperature', sym:'Ta', kind:'temp', min:-30, max:60, step:0.1, sharedKey:'ta', getVal:()=>st.ta, setVal:v=>st.ta=v, onUpdate:update });
+      const moist = mountMoisture(sec.querySelector('#wb-sl-moist'), st, update, { useShared: true, allowTw: true });
+      mountSlider(sec.querySelector('#wb-sl-v'), { label:'Wind Speed', sym:'v', kind:'wind', min:0.1, max:20, step:0.1, sharedKey:'v', getVal:()=>st.v, setVal:v=>st.v=v, onUpdate:update });
+      slSolar = mountSlider(sec.querySelector('#wb-sl-solar'), { label:'Solar Irradiance', sym:'S', kind:'raw', min:0, max:1250, step:10, unit:'W/m²', sharedKey:'solar', getVal:()=>st.solar, setVal:v=>st.solar=v, onUpdate:update });
+      slElev = mountSlider(sec.querySelector('#wb-sl-elev'), { label:'Solar Elevation', sym:'α', kind:'raw', min:0, max:90, step:1, unit:'deg', getVal:()=>st.elev, setVal:v=>st.elev=v, onUpdate:update });
+      mountSlider(sec.querySelector('#wb-sl-press'), { label:'Pressure', sym:'P', kind:'raw', min:650, max:1070, step:0.5, unit:'hPa', sharedKey:'pressure', getVal:()=>st.pressure, setVal:v=>st.pressure=v, onUpdate:update });
+      mountSlider(sec.querySelector('#wb-sl-tgman'), { label:'Manual Globe Temp', sym:'Tg', kind:'temp', min:-20, max:95, step:0.1, getVal:()=>st.tgManual, setVal:v=>st.tgManual=v, onUpdate:update });
 
-      // Weighting Sliders (seamless 60fps)
+      // Weighting Sliders
       const wWB = sec.querySelector('#w-sl-wb'), wGL = sec.querySelector('#w-sl-gl'), wDB = sec.querySelector('#w-sl-db'), wOF = sec.querySelector('#w-sl-off');
       const vWB = sec.querySelector('#w-val-wb'), vGL = sec.querySelector('#w-val-gl'), vDB = sec.querySelector('#w-val-db'), vOF = sec.querySelector('#w-val-off');
       const wPreset = sec.querySelector('#wb-w-preset');
-
-      const onWeightDrag = () => {
-        st.wWB = parseFloat(wWB.value); st.wGlobe = parseFloat(wGL.value); st.wDB = parseFloat(wDB.value); st.wOffset = parseFloat(wOF.value);
+      const syncWeightUI = () => {
+        wWB.value = st.wWB; wGL.value = st.wGlobe; wDB.value = st.wDB; wOF.value = st.wOffset;
         vWB.textContent = st.wWB.toFixed(2); vGL.textContent = st.wGlobe.toFixed(2); vDB.textContent = st.wDB.toFixed(2); vOF.textContent = st.wOffset.toFixed(1);
-        wPreset.value = 'custom';
-        update();
       };
-      [wWB, wGL, wDB, wOF].forEach((el) => el.addEventListener('input', onWeightDrag));
-
+      [wWB, wGL, wDB, wOF].forEach((el) => el.addEventListener('input', () => {
+        st.wWB = parseFloat(wWB.value); st.wGlobe = parseFloat(wGL.value); st.wDB = parseFloat(wDB.value); st.wOffset = parseFloat(wOF.value);
+        syncWeightUI(); wPreset.value = 'custom'; update();
+      }));
       wPreset.addEventListener('change', () => {
         const p = wPreset.value;
         if (p === 'default') { st.wWB = 0.70; st.wGlobe = 0.20; st.wDB = 0.10; st.wOffset = 0; }
         else if (p === 'shaded') { st.wWB = 0.70; st.wGlobe = 0.30; st.wDB = 0.00; st.wOffset = 0; }
         else if (p === 'highsun') { st.wWB = 0.70; st.wGlobe = 0.25; st.wDB = 0.05; st.wOffset = 0; }
-        wWB.value = st.wWB; wGL.value = st.wGlobe; wDB.value = st.wDB; wOF.value = st.wOffset;
-        vWB.textContent = st.wWB.toFixed(2); vGL.textContent = st.wGlobe.toFixed(2); vDB.textContent = st.wDB.toFixed(2); vOF.textContent = st.wOffset.toFixed(1);
+        syncWeightUI(); update();
+      });
+
+      // Geo-Solar Inputs
+      ['#wb-lat','#wb-lon','#wb-date','#wb-time','#wb-cld'].forEach((sel) => {
+        sec.querySelector(sel).addEventListener('input', () => {
+          st.lat = parseFloat(sec.querySelector('#wb-lat').value) || 0;
+          st.lon = parseFloat(sec.querySelector('#wb-lon').value) || 0;
+          st.dateStr = sec.querySelector('#wb-date').value;
+          st.timeStr = sec.querySelector('#wb-time').value;
+          st.cloudPct = parseFloat(sec.querySelector('#wb-cld').value) || 0;
+          update();
+        });
+      });
+      sec.querySelector('#wb-now-btn').addEventListener('click', () => {
+        const now = new Date();
+        st.dateStr = now.toISOString().slice(0, 10);
+        st.timeStr = now.toTimeString().slice(0, 5);
+        sec.querySelector('#wb-date').value = st.dateStr;
+        sec.querySelector('#wb-time').value = st.timeStr;
+        update();
+      });
+      sec.querySelector('#wb-use-geo').addEventListener('change', (e) => {
+        st.useGeoSolar = e.target.checked;
+        slSolar.setDisabled(st.useGeoSolar);
+        slElev.setDisabled(st.useGeoSolar);
         update();
       });
 
-      sec.querySelectorAll('.wb-vh').forEach((b) => b.addEventListener('click', () => {
-        st.vHeight = b.dataset.vh;
-        sec.querySelectorAll('.wb-vh').forEach((x) => x.classList.toggle('active', x === b));
+      sec.querySelectorAll('.wb-wbt').forEach((b) => b.addEventListener('click', () => {
+        st.wbType = b.dataset.wbt;
+        sec.querySelectorAll('.wb-wbt').forEach(x => x.classList.toggle('active', x === b));
         update();
       }));
+      sec.querySelectorAll('.wb-vh').forEach((b) => b.addEventListener('click', () => { st.vHeight = b.dataset.vh; sec.querySelectorAll('.wb-vh').forEach(x => x.classList.toggle('active', x === b)); update(); }));
       sec.querySelectorAll('.wb-tgm').forEach((b) => b.addEventListener('click', () => {
         st.tgMode = b.dataset.tgm;
-        sec.querySelectorAll('.wb-tgm').forEach((x) => x.classList.toggle('active', x === b));
+        sec.querySelectorAll('.wb-tgm').forEach(x => x.classList.toggle('active', x === b));
         sec.querySelector('#wb-sl-tgman').classList.toggle('hidden', st.tgMode !== 'manual');
         update();
       }));
-      sec.querySelectorAll('.wb-rs').forEach((b) => b.addEventListener('click', () => {
-        st.riskScale = b.dataset.rs;
-        sec.querySelectorAll('.wb-rs').forEach((x) => x.classList.toggle('active', x === b));
-        update();
-      }));
-      sec.querySelectorAll('.wb-ac').forEach((b) => b.addEventListener('click', () => {
-        st.accl = b.dataset.ac === '1';
-        sec.querySelectorAll('.wb-ac').forEach((x) => x.classList.toggle('active', x === b));
-        update();
-      }));
+      sec.querySelectorAll('.wb-rs').forEach((b) => b.addEventListener('click', () => { st.riskScale = b.dataset.rs; sec.querySelectorAll('.wb-rs').forEach(x => x.classList.toggle('active', x === b)); update(); }));
+      sec.querySelectorAll('.wb-ac').forEach((b) => b.addEventListener('click', () => { st.accl = b.dataset.ac === '1'; sec.querySelectorAll('.wb-ac').forEach(x => x.classList.toggle('active', x === b)); update(); }));
       sec.querySelector('#wb-met').addEventListener('change', (e) => { st.metClass = Number(e.target.value); update(); });
       sec.querySelector('#wb-cav').addEventListener('change', (e) => { st.cav = Number(e.target.value); update(); });
+
+      attachReset(sec, () => {
+        Object.assign(st, DEF());
+        if (app.sync) Object.assign(app.shared, { ta: st.ta, rh: st.rh, td: st.td, v: st.v, solar: st.solar, pressure: st.pressure });
+        moist.setMode('rh');
+        syncWeightUI(); wPreset.value = 'default';
+        sec.querySelector('#wb-use-geo').checked = false;
+        slSolar.setDisabled(false); slElev.setDisabled(false);
+        sec.querySelector('#wb-lat').value = st.lat; sec.querySelector('#wb-lon').value = st.lon;
+        sec.querySelector('#wb-date').value = st.dateStr; sec.querySelector('#wb-time').value = st.timeStr; sec.querySelector('#wb-cld').value = st.cloudPct;
+        sec.querySelector('#wb-met').value = '2'; sec.querySelector('#wb-cav').value = '0';
+        sec.querySelectorAll('.wb-wbt').forEach(x => x.classList.toggle('active', x.dataset.wbt === 'natural'));
+        sec.querySelectorAll('.wb-tgm').forEach(x => x.classList.toggle('active', x.dataset.tgm === 'auto'));
+        sec.querySelector('#wb-sl-tgman').classList.add('hidden');
+      });
 
       app.updaters.push(update);
       update();
     }
 
     // =========================================================================
-    // 6. MOUNT UTCI
+    // 6. MOUNT UTCI (With Direct Vapor Pressure Box & Refined Integration)
     // =========================================================================
     function mountUTCI() {
-      const sec = createView('utci', 'Universal Thermal Climate Index (UTCI)', 'COST 730 / ISO · Equivalent temperature with 6th-degree polynomial loader');
-      const st = { ta: 20, tr: 20, matchTa: false, v: 0.5, vHeight: '10m', rh: 50, td: 9.3, humMode: 'rh', mode: 'approx', polyTerms: null };
+      const sec = createView('utci', 'Universal Thermal Climate Index (UTCI)', 'COST 730 / ISO — Direct Vapor Pressure (pa), RH/Td & 6th-Degree Polynomial Loader');
+      const DEF = () => ({ ta: 20, tr: 20, matchTa: false, v: 0.5, vHeight: '10m', rh: 50, td: 9.3, pa: 11.7, humMode: 'rh', mode: 'approx', polyTerms: null });
+      const st = DEF();
       const div = document.createElement('div');
       div.className = 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start';
       div.innerHTML = `
@@ -1143,7 +1411,7 @@
           <div id="ut-ta"></div>
           <div class="pt-2 border-t hairline flex flex-col gap-2">
             <div id="ut-tr"></div>
-            <label class="inline-flex items-center gap-2 text-xs text-muted cursor-pointer"><input id="ut-lock" type="checkbox" class="accent-blue-600" /> Lock T<sub>r</sub> = T<sub>a</sub> (shaded / indoor)</label>
+            <label class="inline-flex items-center gap-2 text-xs text-muted cursor-pointer"><input id="ut-lock" type="checkbox" /> Lock T<sub>r</sub> = T<sub>a</sub> (shaded / indoor)</label>
           </div>
           <div class="pt-2 border-t hairline flex flex-col gap-2">
             <div id="ut-v"></div>
@@ -1176,11 +1444,12 @@
                 <div class="bg-emerald-300" style="width:20%"></div><div class="bg-amber-300" style="width:7%"></div>
                 <div class="bg-orange-400" style="width:7%"></div><div class="bg-red-500" style="width:9%"></div>
               </div>
-              <div id="ut-bar" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-slate-900 dark:bg-white border-2 border-white dark:border-slate-900 shadow" style="left:50%"></div>
+              <div id="ut-bar" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-slate-900 dark:bg-white border-2 border-white dark:border-neutral-900 shadow" style="left:50%"></div>
             </div>
-            <div class="grid grid-cols-3 gap-3 pt-3 border-t hairline text-xs font-mono">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t hairline text-xs font-mono">
               <div><div class="text-muted">ΔT<sub>mrt</sub></div><div id="ut-dt" class="font-semibold mt-0.5">--</div></div>
-              <div><div class="text-muted">p<sub>a</sub></div><div id="ut-pa" class="font-semibold mt-0.5">--</div></div>
+              <div><div class="text-muted">p<sub>a</sub> (kPa / hPa)</div><div id="ut-pa" class="font-semibold mt-0.5">--</div></div>
+              <div><div class="text-muted">RH / e<sub>s</sub></div><div id="ut-rh" class="font-semibold mt-0.5">--</div></div>
               <div><div class="text-muted">T<sub>d</sub></div><div id="ut-td" class="font-semibold mt-0.5">--</div></div>
             </div>
           </div>
@@ -1203,18 +1472,20 @@
               </div>
             </div>
           </div>
-          ${formulaFooter('UTCI 6th-Degree Polynomial', 'Bröde et al. (2012) · COST 730', 'UTCI = T<sub>a</sub> + Σ c<sub>i</sub>·T<sub>a</sub><sup>a</sup>·v<sub>10m</sub><sup>b</sup>·ΔT<sub>mrt</sub><sup>c</sup>·p<sub>a</sub><sup>d</sup> (a+b+c+d ≤ 6)')}
+          ${formulaFooter('UTCI 6th-Degree Polynomial', 'Bröde et al. (2012) · COST 730', 'UTCI = T<sub>a</sub> + Σ c<sub>i</sub>·T<sub>a</sub><sup>a</sup>·v<sub>10m</sub><sup>b</sup>·ΔT<sub>mrt</sub><sup>c</sup>·p<sub>a</sub><sup>d</sup> (p<sub>a</sub> in kPa, a+b+c+d ≤ 6)')}
         </div>`;
       sec.appendChild(div);
 
       const update = () => {
-        if (app.sync) { st.ta = app.shared.ta; st.rh = app.shared.rh; st.td = app.shared.td; st.tr = app.shared.tr; st.v = app.shared.v; }
+        if (app.sync && st.humMode !== 'pa') { st.ta = app.shared.ta; st.rh = app.shared.rh; st.td = app.shared.td; st.tr = app.shared.tr; st.v = app.shared.v; }
         const trEff = st.matchTa ? st.ta : st.tr;
         const dt = trEff - st.ta;
         const v10 = st.vHeight === '1.1m' ? st.v * M.LOG_10_11 : st.v;
-        const es = M.esHpa(st.ta) / 10, pa = M.eaHpa(st.ta, st.rh) / 10;
+        const esHpa = M.esWaterHpa(st.ta);
+        const paHpa = st.humMode === 'pa' ? st.pa : M.eaHpa(st.ta, st.rh);
+        const paKpa = paHpa / 10;
         const useP = st.mode === 'poly' && st.polyTerms && st.polyTerms.length > 0;
-        const val = useP ? M.utciPoly(st.ta, v10, dt, pa, st.polyTerms) : M.utciApprox(st.ta, v10, dt, pa, es);
+        const val = useP ? M.utciPoly(st.ta, v10, dt, paKpa, st.polyTerms) : M.utciApprox(st.ta, v10, dt, paKpa, esHpa / 10);
         const cats = [[46,'Extreme heat stress','extreme'],[38,'Very strong heat stress','danger'],[32,'Strong heat stress','warn'],[26,'Moderate heat stress','caution'],[9,'No thermal stress','safe'],[0,'Slight cold stress','cold1'],[-13,'Moderate cold stress','cold2'],[-27,'Strong cold stress','cold3'],[-40,'Very strong cold stress','cold4'],[-Infinity,'Extreme cold stress','cold4']];
         const c = cats.find(x => val > x[0]);
         sec.querySelector('#ut-val').textContent = U.valT(val).toFixed(1);
@@ -1223,16 +1494,17 @@
         sec.querySelector('#ut-badge').innerHTML = badgeHTML(c[1], c[2]);
         sec.querySelector('#ut-bar').style.left = `${Math.max(0, Math.min(100, ((val + 40) / 86) * 100)).toFixed(1)}%`;
         sec.querySelector('#ut-dt').textContent = `${(dt>=0?'+':'')+dt.toFixed(1)} °C`;
-        sec.querySelector('#ut-pa').textContent = `${pa.toFixed(2)} kPa`;
-        sec.querySelector('#ut-td').textContent = U.fmtT(M.dewPoint(st.ta, st.rh));
+        sec.querySelector('#ut-pa').textContent = `${paKpa.toFixed(2)} / ${paHpa.toFixed(1)}`;
+        sec.querySelector('#ut-rh').textContent = `${Math.min(100, (paHpa/esHpa)*100).toFixed(0)}% / ${esHpa.toFixed(1)}`;
+        sec.querySelector('#ut-td').textContent = U.fmtT(M.dewPointFromEa(paHpa));
         sec.querySelector('#ut-v10').textContent = `v₁₀ₘ = ${U.fmtV(v10, 2)}`;
         sec.querySelector('#ut-eng').textContent = useP ? `Exact Poly (${st.polyTerms.length})` : 'Approximation';
       };
 
-      mountSlider(sec.querySelector('#ut-ta'), { label:'Air Temperature', sym:'Ta', kind:'temp', min:-50, max:50, step:0.1, sharedKey:'ta', getVal:()=>st.ta, setVal:v=>st.ta=v, onUpdate:update });
-      const trSl = mountSlider(sec.querySelector('#ut-tr'), { label:'Mean Radiant Temp', sym:'Tr', kind:'temp', min:-60, max:100, step:0.1, sharedKey:'tr', getVal:()=>st.tr, setVal:v=>st.tr=v, onUpdate:update });
-      mountSlider(sec.querySelector('#ut-v'), { label:'Wind Speed', sym:'v', kind:'wind', min:0.5, max:17, step:0.1, sharedKey:'v', getVal:()=>st.v, setVal:v=>st.v=v, onUpdate:update });
-      mountMoisture(sec.querySelector('#ut-moist'), st, update, true);
+      mountSlider(sec.querySelector('#ut-ta'), { label:'Air Temperature', sym:'Ta', kind:'temp', min:-60, max:60, step:0.1, sharedKey:'ta', getVal:()=>st.ta, setVal:v=>st.ta=v, onUpdate:update });
+      const trSl = mountSlider(sec.querySelector('#ut-tr'), { label:'Mean Radiant Temp', sym:'Tr', kind:'temp', min:-70, max:110, step:0.1, sharedKey:'tr', getVal:()=>st.tr, setVal:v=>st.tr=v, onUpdate:update });
+      mountSlider(sec.querySelector('#ut-v'), { label:'Wind Speed', sym:'v', kind:'wind', min:0.1, max:25, step:0.1, sharedKey:'v', getVal:()=>st.v, setVal:v=>st.v=v, onUpdate:update });
+      const moist = mountMoisture(sec.querySelector('#ut-moist'), st, update, { useShared: true, allowPa: true });
 
       sec.querySelector('#ut-lock').addEventListener('change', (e) => { st.matchTa = e.target.checked; trSl.setDisabled(st.matchTa); update(); });
       sec.querySelectorAll('.ut-vh').forEach((b) => b.addEventListener('click', () => { st.vHeight = b.dataset.vh; sec.querySelectorAll('.ut-vh').forEach(x=>x.classList.toggle('active',x===b)); update(); }));
@@ -1253,23 +1525,28 @@
         } catch (e) { sec.querySelector('#ut-pmsg').textContent = `Error: ${e.message}`; }
       });
       sec.querySelector('#ut-clear').addEventListener('click', () => { st.polyTerms = null; sec.querySelector('#ut-json').value = ''; sec.querySelector('#ut-pmsg').textContent = 'Cleared'; update(); });
+
+      attachReset(sec, () => {
+        Object.assign(st, DEF());
+        if (app.sync) Object.assign(app.shared, { ta: st.ta, tr: st.tr, v: st.v, rh: st.rh, td: st.td });
+        sec.querySelector('#ut-lock').checked = false; trSl.setDisabled(false);
+        moist.setMode('rh');
+      });
       app.updaters.push(update);
       update();
     }
 
     // =========================================================================
-    // 7. MOUNT REMAINING 12 BIOMETEOROLOGY CALCULATORS
+    // 7. MOUNT REMAINING 12 BIOMETEOROLOGY CALCULATORS (ALL WITH RESET + RELAXED BOUNDS)
     // =========================================================================
     function mountSimpleMoistCalc({ id, title, subtitle, std, eq, calcFn }) {
       const sec = createView(id, title, subtitle);
-      const st = { ta: app.shared.ta, rh: app.shared.rh, td: app.shared.td, humMode: 'rh' };
+      const DEF = () => ({ ta: 30.0, rh: 60, td: 21.4, humMode: 'rh' });
+      const st = DEF();
       const div = document.createElement('div');
       div.className = 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start';
       div.innerHTML = `
-        <div class="lg:col-span-6 card p-6 flex flex-col gap-4">
-          <div class="c-ta"></div>
-          <div class="c-moist"></div>
-        </div>
+        <div class="lg:col-span-6 card p-6 flex flex-col gap-4"><div class="c-ta"></div><div class="c-moist"></div></div>
         <div class="lg:col-span-6 flex flex-col gap-4">
           <div class="card p-6 flex flex-col gap-4">
             <span class="text-xs font-mono uppercase tracking-wider text-muted">${title}</span>
@@ -1300,14 +1577,14 @@
         sec.querySelector('.c-td').textContent = U.fmtT(M.dewPoint(st.ta, st.rh));
         sec.querySelector('.c-tw').textContent = U.fmtT(M.psychroTw(st.ta, st.rh, app.shared.pressure));
       };
-      mountSlider(sec.querySelector('.c-ta'), { label:'Air Temperature', sym:'Ta', kind:'temp', min:10, max:50, step:0.1, sharedKey:'ta', getVal:()=>st.ta, setVal:v=>st.ta=v, onUpdate:update });
-      mountMoisture(sec.querySelector('.c-moist'), st, update, true);
+      mountSlider(sec.querySelector('.c-ta'), { label:'Air Temperature', sym:'Ta', kind:'temp', min:-20, max:60, step:0.1, sharedKey:'ta', getVal:()=>st.ta, setVal:v=>st.ta=v, onUpdate:update });
+      const moist = mountMoisture(sec.querySelector('.c-moist'), st, update, { useShared: true });
+      attachReset(sec, () => { Object.assign(st, DEF()); if (app.sync) Object.assign(app.shared, { ta: st.ta, rh: st.rh, td: st.td }); moist.setMode('rh'); });
       app.updaters.push(update);
       update();
     }
 
     function mountBiometeoOthers() {
-      // Heat Index
       mountSimpleMoistCalc({
         id: 'hi', title: 'Heat Index (NWS Rothfusz)', subtitle: 'National Weather Service apparent temperature with RH% or Dew Point',
         std: 'NWS / Rothfusz (1990)', eq: 'HI = −42.379 + 2.049T + 10.143R − 0.2248TR − 0.00684T² − 0.0548R² + 0.00123T²R + 0.000853TR² − 1.99×10⁻⁶T²R²',
@@ -1318,7 +1595,6 @@
         }
       });
 
-      // Humidex
       mountSimpleMoistCalc({
         id: 'humidex', title: 'Humidex (MSC Canada)', subtitle: 'Meteorological Service of Canada comfort index',
         std: 'MSC Canada', eq: 'H = T<sub>a</sub> + (5/9)·(e<sub>a</sub> − 10)',
@@ -1329,7 +1605,6 @@
         }
       });
 
-      // Ezra-Zohar
       mountSimpleMoistCalc({
         id: 'ez', title: 'Ezra-Zohar Heat Stress Index', subtitle: 'Israel Meteorological Service (IMS) heat load index',
         std: 'Sohar / IMS', eq: 'EZ = 0.5·T<sub>w</sub> + 0.5·T<sub>a</sub>',
@@ -1340,7 +1615,6 @@
         }
       });
 
-      // Discomfort Index (Thom)
       mountSimpleMoistCalc({
         id: 'di', title: 'Discomfort Index (Thom DI)', subtitle: 'Thom (1959) temperature-humidity discomfort scale',
         std: 'Thom (1959)', eq: 'DI = T<sub>a</sub> − 0.55·(1 − 0.01·RH)·(T<sub>a</sub> − 14.5)',
@@ -1351,20 +1625,18 @@
         }
       });
 
-      // Apparent Temp (Steadman / BoM)
+      // Apparent Temp
       (() => {
         const sec = createView('at', 'Apparent Temperature', 'Steadman / Australian Bureau of Meteorology (Shade & Sun)');
-        const st = { ta: app.shared.ta, rh: app.shared.rh, td: app.shared.td, humMode: 'rh', v: app.shared.v, q: 400, outdoor: true };
+        const DEF = () => ({ ta: 25, rh: 60, td: 16.7, humMode: 'rh', v: 2.0, q: 400, outdoor: true });
+        const st = DEF();
         const div = document.createElement('div');
         div.className = 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start';
         div.innerHTML = `
           <div class="lg:col-span-6 card p-6 flex flex-col gap-4">
             <div class="flex items-center justify-between border-b hairline pb-2">
               <span class="text-xs font-mono text-muted">Environment</span>
-              <div class="seg-group">
-                <button type="button" data-o="1" class="at-o seg-btn active">Outdoor + Solar</button>
-                <button type="button" data-o="0" class="at-o seg-btn">Shade / Indoor</button>
-              </div>
+              <div class="seg-group"><button type="button" data-o="1" class="at-o seg-btn active">Outdoor + Solar</button><button type="button" data-o="0" class="at-o seg-btn">Shade / Indoor</button></div>
             </div>
             <div id="at-ta"></div><div id="at-moist"></div><div id="at-v"></div><div id="at-q"></div>
           </div>
@@ -1386,23 +1658,20 @@
           sec.querySelector('#at-alt').textContent = U.fmtTAlt(val);
           sec.querySelector('#at-badge').innerHTML = badgeHTML(cat[0], cat[1]);
         };
-        mountSlider(sec.querySelector('#at-ta'), { label:'Air Temperature', sym:'Ta', kind:'temp', min:-20, max:50, step:0.1, sharedKey:'ta', getVal:()=>st.ta, setVal:v=>st.ta=v, onUpdate:update });
-        mountMoisture(sec.querySelector('#at-moist'), st, update, true);
-        mountSlider(sec.querySelector('#at-v'), { label:'Wind Speed (10m)', sym:'v', kind:'wind', min:0, max:20, step:0.1, sharedKey:'v', getVal:()=>st.v, setVal:v=>st.v=v, onUpdate:update });
-        const qSl = mountSlider(sec.querySelector('#at-q'), { label:'Net Absorbed Radiation', sym:'Q', kind:'raw', min:0, max:1000, step:10, unit:'W/m²', getVal:()=>st.q, setVal:v=>st.q=v, onUpdate:update });
-        sec.querySelectorAll('.at-o').forEach(b => b.addEventListener('click', () => {
-          st.outdoor = b.dataset.o === '1';
-          sec.querySelectorAll('.at-o').forEach(x=>x.classList.toggle('active',x===b));
-          qSl.wrap.classList.toggle('hidden', !st.outdoor);
-          update();
-        }));
+        mountSlider(sec.querySelector('#at-ta'), { label:'Air Temperature', sym:'Ta', kind:'temp', min:-40, max:60, step:0.1, sharedKey:'ta', getVal:()=>st.ta, setVal:v=>st.ta=v, onUpdate:update });
+        const moist = mountMoisture(sec.querySelector('#at-moist'), st, update, { useShared: true });
+        mountSlider(sec.querySelector('#at-v'), { label:'Wind Speed (10m)', sym:'v', kind:'wind', min:0, max:30, step:0.1, sharedKey:'v', getVal:()=>st.v, setVal:v=>st.v=v, onUpdate:update });
+        const qSl = mountSlider(sec.querySelector('#at-q'), { label:'Net Absorbed Radiation', sym:'Q', kind:'raw', min:0, max:1200, step:10, unit:'W/m²', getVal:()=>st.q, setVal:v=>st.q=v, onUpdate:update });
+        sec.querySelectorAll('.at-o').forEach(b => b.addEventListener('click', () => { st.outdoor = b.dataset.o === '1'; sec.querySelectorAll('.at-o').forEach(x=>x.classList.toggle('active',x===b)); qSl.wrap.classList.toggle('hidden', !st.outdoor); update(); }));
+        attachReset(sec, () => { Object.assign(st, DEF()); moist.setMode('rh'); qSl.wrap.classList.remove('hidden'); sec.querySelectorAll('.at-o').forEach(x=>x.classList.toggle('active',x.dataset.o==='1')); });
         app.updaters.push(update); update();
       })();
 
-      // Wind Chill (2001 JAG/TI) + Cutoff Override
+      // Wind Chill (2001)
       (() => {
-        const sec = createView('wc', 'Wind Chill (2001 JAG/TI)', 'North American Wind Chill Index with Min Wind / Max Temp Cutoff Override');
-        const st = { ta: -10, v: 6.0, override: false };
+        const sec = createView('wc', 'Wind Chill (2001 JAG/TI)', 'North American Wind Chill Index with Cutoff Override');
+        const DEF = () => ({ ta: -10, v: 6.0, override: false });
+        const st = DEF();
         const div = document.createElement('div');
         div.className = 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start';
         div.innerHTML = `
@@ -1410,7 +1679,7 @@
             <div id="wc-ta"></div><div id="wc-v"></div>
             <label class="pt-3 border-t hairline inline-flex items-center justify-between gap-3 cursor-pointer select-none">
               <div><div class="text-xs sm:text-sm font-medium">Override Min Wind / Max Temp Cutoffs</div><div class="text-[11px] text-muted">Bypass official Ta ≤ 10°C &amp; v ≥ 4.8 km/h limits</div></div>
-              <input id="wc-ov" type="checkbox" class="w-4 h-4 accent-blue-600 cursor-pointer" />
+              <input id="wc-ov" type="checkbox" class="w-4 h-4 cursor-pointer" />
             </label>
           </div>
           <div class="lg:col-span-6 flex flex-col gap-4">
@@ -1431,16 +1700,18 @@
           sec.querySelector('#wc-badges').innerHTML = badgeHTML(c[0], c[1]) +
             (r.extrapolated ? badgeHTML('Extrapolated (Override Active)', 'caution') : !r.inBounds ? badgeHTML('Outside Official Bounds (Returning Ta)', 'neutral') : '');
         };
-        mountSlider(sec.querySelector('#wc-ta'), { label:'Air Temperature', sym:'Ta', kind:'temp', min:-50, max:30, step:0.5, getVal:()=>st.ta, setVal:v=>st.ta=v, onUpdate:update });
-        mountSlider(sec.querySelector('#wc-v'), { label:'Wind Speed (10m)', sym:'v', kind:'wind', min:0.1, max:30, step:0.2, getVal:()=>st.v, setVal:v=>st.v=v, onUpdate:update });
+        mountSlider(sec.querySelector('#wc-ta'), { label:'Air Temperature', sym:'Ta', kind:'temp', min:-70, max:40, step:0.5, getVal:()=>st.ta, setVal:v=>st.ta=v, onUpdate:update });
+        mountSlider(sec.querySelector('#wc-v'), { label:'Wind Speed (10m)', sym:'v', kind:'wind', min:0.1, max:45, step:0.2, getVal:()=>st.v, setVal:v=>st.v=v, onUpdate:update });
         sec.querySelector('#wc-ov').addEventListener('change', (e) => { st.override = e.target.checked; update(); });
+        attachReset(sec, () => { Object.assign(st, DEF()); sec.querySelector('#wc-ov').checked = false; });
         app.updaters.push(update); update();
       })();
 
-      // Original Wind Chill (1945 Siple & Passel) + Cutoff Override
+      // Original Wind Chill (1945)
       (() => {
         const sec = createView('owc', 'Original Wind Chill (1945)', 'Siple & Passel Cooling Power with Cutoff Override');
-        const st = { ta: -10, v: 6.0, override: true };
+        const DEF = () => ({ ta: -10, v: 6.0, override: true });
+        const st = DEF();
         const div = document.createElement('div');
         div.className = 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start';
         div.innerHTML = `
@@ -1448,7 +1719,7 @@
             <div id="owc-ta"></div><div id="owc-v"></div>
             <label class="pt-3 border-t hairline inline-flex items-center justify-between gap-3 cursor-pointer select-none">
               <div><div class="text-xs sm:text-sm font-medium">Override Min Wind / Max Temp Cutoffs</div><div class="text-[11px] text-muted">Compute continuously beyond Ta ≤ 10°C &amp; v ≥ 1.34 m/s</div></div>
-              <input id="owc-ov" type="checkbox" checked class="w-4 h-4 accent-blue-600 cursor-pointer" />
+              <input id="owc-ov" type="checkbox" checked class="w-4 h-4 cursor-pointer" />
             </label>
           </div>
           <div class="lg:col-span-6 flex flex-col gap-4">
@@ -1472,16 +1743,18 @@
           sec.querySelector('#owc-w').textContent = `${r.H_wm2.toFixed(0)} W/m²`;
           sec.querySelector('#owc-badge').innerHTML = r.extrapolated ? badgeHTML('Extrapolated (Override Active)', 'caution') : !r.inBounds ? badgeHTML('Outside Cutoffs (Returning Ta)', 'neutral') : badgeHTML('Within Classic Domain', 'cold2');
         };
-        mountSlider(sec.querySelector('#owc-ta'), { label:'Air Temperature', sym:'Ta', kind:'temp', min:-50, max:30, step:0.5, getVal:()=>st.ta, setVal:v=>st.ta=v, onUpdate:update });
-        mountSlider(sec.querySelector('#owc-v'), { label:'Wind Speed', sym:'v', kind:'wind', min:0.1, max:25, step:0.2, getVal:()=>st.v, setVal:v=>st.v=v, onUpdate:update });
+        mountSlider(sec.querySelector('#owc-ta'), { label:'Air Temperature', sym:'Ta', kind:'temp', min:-70, max:40, step:0.5, getVal:()=>st.ta, setVal:v=>st.ta=v, onUpdate:update });
+        mountSlider(sec.querySelector('#owc-v'), { label:'Wind Speed', sym:'v', kind:'wind', min:0.1, max:35, step:0.2, getVal:()=>st.v, setVal:v=>st.v=v, onUpdate:update });
         sec.querySelector('#owc-ov').addEventListener('change', (e) => { st.override = e.target.checked; update(); });
+        attachReset(sec, () => { Object.assign(st, DEF()); sec.querySelector('#owc-ov').checked = true; });
         app.updaters.push(update); update();
       })();
 
-      // Mean Radiant Temperature (ISO 7726) with Auto / Forced / Natural Toggle
+      // Mean Radiant Temp
       (() => {
         const sec = createView('mrt', 'Mean Radiant Temperature (ISO 7726)', 'Black Globe Thermometer conversion with Auto / Forced / Natural Convection toggle');
-        const st = { tg: 42, ta: 30, v: 1.5, d: 0.15, eps: 0.95, mode: 'auto' };
+        const DEF = () => ({ tg: 42, ta: 30, v: 1.5, d: 0.15, eps: 0.95, mode: 'auto' });
+        const st = DEF();
         const div = document.createElement('div');
         div.className = 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start';
         div.innerHTML = `
@@ -1518,23 +1791,21 @@
           sec.querySelector('#mrt-f').textContent = `${U.fmtT(r.trF)} (hc=${r.hcF.toFixed(2)})`;
           sec.querySelector('#mrt-n').textContent = `${U.fmtT(r.trN)} (hc=${r.hcN.toFixed(2)})`;
         };
-        mountSlider(sec.querySelector('#mrt-tg'), { label:'Globe Temp', sym:'Tg', kind:'temp', min:-20, max:90, step:0.1, getVal:()=>st.tg, setVal:v=>st.tg=v, onUpdate:update });
-        mountSlider(sec.querySelector('#mrt-ta'), { label:'Air Temp', sym:'Ta', kind:'temp', min:-20, max:60, step:0.1, sharedKey:'ta', getVal:()=>st.ta, setVal:v=>st.ta=v, onUpdate:update });
-        mountSlider(sec.querySelector('#mrt-v'), { label:'Air Velocity', sym:'v', kind:'wind', min:0, max:15, step:0.05, sharedKey:'v', getVal:()=>st.v, setVal:v=>st.v=v, onUpdate:update });
-        mountSlider(sec.querySelector('#mrt-d'), { label:'Globe Diameter', sym:'D', kind:'raw', min:0.02, max:0.20, step:0.01, unit:'m', getVal:()=>st.d, setVal:v=>st.d=v, onUpdate:update });
-        mountSlider(sec.querySelector('#mrt-eps'), { label:'Emissivity', sym:'ε', kind:'raw', min:0.5, max:1.0, step:0.01, unit:'', getVal:()=>st.eps, setVal:v=>st.eps=v, onUpdate:update });
-        sec.querySelectorAll('.mrt-cm').forEach(b => b.addEventListener('click', () => {
-          st.mode = b.dataset.cm;
-          sec.querySelectorAll('.mrt-cm').forEach(x=>x.classList.toggle('active',x===b));
-          update();
-        }));
+        mountSlider(sec.querySelector('#mrt-tg'), { label:'Globe Temp', sym:'Tg', kind:'temp', min:-40, max:100, step:0.1, getVal:()=>st.tg, setVal:v=>st.tg=v, onUpdate:update });
+        mountSlider(sec.querySelector('#mrt-ta'), { label:'Air Temp', sym:'Ta', kind:'temp', min:-40, max:65, step:0.1, sharedKey:'ta', getVal:()=>st.ta, setVal:v=>st.ta=v, onUpdate:update });
+        mountSlider(sec.querySelector('#mrt-v'), { label:'Air Velocity', sym:'v', kind:'wind', min:0, max:25, step:0.05, sharedKey:'v', getVal:()=>st.v, setVal:v=>st.v=v, onUpdate:update });
+        mountSlider(sec.querySelector('#mrt-d'), { label:'Globe Diameter', sym:'D', kind:'raw', min:0.02, max:0.25, step:0.01, unit:'m', getVal:()=>st.d, setVal:v=>st.d=v, onUpdate:update });
+        mountSlider(sec.querySelector('#mrt-eps'), { label:'Emissivity', sym:'ε', kind:'raw', min:0.3, max:1.0, step:0.01, unit:'', getVal:()=>st.eps, setVal:v=>st.eps=v, onUpdate:update });
+        sec.querySelectorAll('.mrt-cm').forEach(b => b.addEventListener('click', () => { st.mode = b.dataset.cm; sec.querySelectorAll('.mrt-cm').forEach(x=>x.classList.toggle('active',x===b)); update(); }));
+        attachReset(sec, () => { Object.assign(st, DEF()); sec.querySelectorAll('.mrt-cm').forEach(x=>x.classList.toggle('active',x.dataset.cm==='auto')); });
         app.updaters.push(update); update();
       })();
 
-      // Normal Effective Temp (NET)
+      // Normal Effective Temp
       (() => {
         const sec = createView('net', 'Normal Effective Temperature (NET)', 'Missenard (1937) / Hong Kong Observatory thermal sensation index');
-        const st = { ta: app.shared.ta, rh: app.shared.rh, td: app.shared.td, humMode: 'rh', v: app.shared.v };
+        const DEF = () => ({ ta: 25, rh: 60, td: 16.7, humMode: 'rh', v: 2.0 });
+        const st = DEF();
         const div = document.createElement('div');
         div.className = 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start';
         div.innerHTML = `
@@ -1556,16 +1827,18 @@
           sec.querySelector('#net-unit').textContent = `°${app.tempUnit}`;
           sec.querySelector('#net-badge').innerHTML = badgeHTML(c[0], c[1]);
         };
-        mountSlider(sec.querySelector('#net-ta'), { label:'Air Temperature', sym:'Ta', kind:'temp', min:-20, max:45, step:0.1, sharedKey:'ta', getVal:()=>st.ta, setVal:v=>st.ta=v, onUpdate:update });
-        mountMoisture(sec.querySelector('#net-moist'), st, update, true);
-        mountSlider(sec.querySelector('#net-v'), { label:'Wind Speed (1.2m)', sym:'v', kind:'wind', min:0, max:20, step:0.1, sharedKey:'v', getVal:()=>st.v, setVal:v=>st.v=v, onUpdate:update });
+        mountSlider(sec.querySelector('#net-ta'), { label:'Air Temperature', sym:'Ta', kind:'temp', min:-40, max:55, step:0.1, sharedKey:'ta', getVal:()=>st.ta, setVal:v=>st.ta=v, onUpdate:update });
+        const moist = mountMoisture(sec.querySelector('#net-moist'), st, update, { useShared: true });
+        mountSlider(sec.querySelector('#net-v'), { label:'Wind Speed (1.2m)', sym:'v', kind:'wind', min:0, max:30, step:0.1, sharedKey:'v', getVal:()=>st.v, setVal:v=>st.v=v, onUpdate:update });
+        attachReset(sec, () => { Object.assign(st, DEF()); moist.setMode('rh'); });
         app.updaters.push(update); update();
       })();
 
-      // Operative Temp (ISO 7726)
+      // Operative Temp
       (() => {
         const sec = createView('to', 'Operative Temperature', 'ISO 7726 / ASHRAE 55 combined convective & radiative temperature');
-        const st = { ta: 24, tr: 28, v: 0.15 };
+        const DEF = () => ({ ta: 24, tr: 28, v: 0.15 });
+        const st = DEF();
         const div = document.createElement('div');
         div.className = 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start';
         div.innerHTML = `
@@ -1589,24 +1862,29 @@
           sec.querySelector('#to-simp').textContent = `${U.fmtT(r.toSimple)} (A=${r.A})`;
           sec.querySelector('#to-h').textContent = `${r.hc.toFixed(2)} / ${r.hr.toFixed(1)} W/m²K`;
         };
-        mountSlider(sec.querySelector('#to-ta'), { label:'Air Temperature', sym:'Ta', kind:'temp', min:0, max:45, step:0.1, getVal:()=>st.ta, setVal:v=>st.ta=v, onUpdate:update });
-        mountSlider(sec.querySelector('#to-tr'), { label:'Mean Radiant Temp', sym:'Tr', kind:'temp', min:0, max:65, step:0.1, getVal:()=>st.tr, setVal:v=>st.tr=v, onUpdate:update });
-        mountSlider(sec.querySelector('#to-v'), { label:'Air Velocity', sym:'v', kind:'wind', min:0, max:5, step:0.05, getVal:()=>st.v, setVal:v=>st.v=v, onUpdate:update });
+        mountSlider(sec.querySelector('#to-ta'), { label:'Air Temperature', sym:'Ta', kind:'temp', min:-30, max:60, step:0.1, getVal:()=>st.ta, setVal:v=>st.ta=v, onUpdate:update });
+        mountSlider(sec.querySelector('#to-tr'), { label:'Mean Radiant Temp', sym:'Tr', kind:'temp', min:-40, max:90, step:0.1, getVal:()=>st.tr, setVal:v=>st.tr=v, onUpdate:update });
+        mountSlider(sec.querySelector('#to-v'), { label:'Air Velocity', sym:'v', kind:'wind', min:0, max:15, step:0.05, getVal:()=>st.v, setVal:v=>st.v=v, onUpdate:update });
+        attachReset(sec, () => Object.assign(st, DEF()));
         app.updaters.push(update); update();
       })();
 
-      // Skin Temp (Environmental + ISO 9886 4-pt / 8-pt)
+      // Skin Temp (Extended Range <24°C & >39.5°C + Override Toggle)
       (() => {
-        const sec = createView('tsk', 'Mean Skin Temperature', 'Environmental steady-state estimate & ISO 9886 multi-site weightings');
-        const st = { mode: 'env', ta: 24, tr: 24, v: 0.15, rh: 50, met: 1.2, clo: 0.6, s4: [34, 33.2, 32.5, 31.8], s8: [35, 34.2, 34, 33.5, 33, 32.2, 32.5, 31.8] };
+        const sec = createView('tsk', 'Mean Skin Temperature', 'Environmental steady-state estimate (unclamped extreme override) & ISO 9886 multi-site weightings');
+        const DEF = () => ({ mode: 'env', ta: 24, tr: 24, v: 0.15, rh: 50, met: 1.2, clo: 0.6, override: true, s4: [34, 33.2, 32.5, 31.8], s8: [35, 34.2, 34, 33.5, 33, 32.2, 32.5, 31.8] });
+        const st = DEF();
         const div = document.createElement('div');
         div.className = 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start';
         div.innerHTML = `
           <div class="lg:col-span-6 card p-6 flex flex-col gap-4">
-            <div class="seg-group self-start">
-              <button type="button" data-m="env" class="tsk-m seg-btn active">Env. Estimate</button>
-              <button type="button" data-m="4pt" class="tsk-m seg-btn">4-Pt Ramanathan</button>
-              <button type="button" data-m="8pt" class="tsk-m seg-btn">ISO 9886 8-Pt</button>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="seg-group">
+                <button type="button" data-m="env" class="tsk-m seg-btn active">Env. Estimate</button>
+                <button type="button" data-m="4pt" class="tsk-m seg-btn">4-Pt Ramanathan</button>
+                <button type="button" data-m="8pt" class="tsk-m seg-btn">ISO 9886 8-Pt</button>
+              </div>
+              <label class="inline-flex items-center gap-1.5 text-xs cursor-pointer"><input id="tsk-ov" type="checkbox" checked /><span>Unlock Extreme Range</span></label>
             </div>
             <div id="tsk-env" class="flex flex-col gap-3"></div>
             <div id="tsk-4pt" class="hidden grid-cols-2 gap-3"></div>
@@ -1618,25 +1896,25 @@
               <div class="flex items-baseline gap-3"><span id="tsk-val" class="text-5xl font-mono font-semibold tabular-nums">--</span><span id="tsk-unit" class="text-2xl font-mono text-muted">°C</span></div>
               <div id="tsk-badge"></div>
             </div>
-            ${formulaFooter('ISO 9886 Mean Skin Temp', 'ISO 9886:2004 · Ramanathan (1964)', '4-pt: 0.3·Chest + 0.3·Arm + 0.2·Thigh + 0.2·Calf')}
+            ${formulaFooter('ISO 9886 Mean Skin Temp', 'ISO 9886:2004 · Ramanathan (1964)', '4-pt: 0.3·Chest + 0.3·Arm + 0.2·Thigh + 0.2·Calf · Unclamped extreme range allowed below 24°C and above 39.5°C.')}
           </div>`;
         sec.appendChild(div);
         const update = () => {
           let t = 33.5;
-          if (st.mode === 'env') t = M.skinTempEnv(st.ta, st.tr, st.v, st.rh, st.met, st.clo);
+          if (st.mode === 'env') t = M.skinTempEnv(st.ta, st.tr, st.v, st.rh, st.met, st.clo, st.override);
           else if (st.mode === '4pt') t = 0.3*st.s4[0] + 0.3*st.s4[1] + 0.2*st.s4[2] + 0.2*st.s4[3];
           else t = [0.07,0.175,0.175,0.07,0.07,0.05,0.19,0.20].reduce((a,w,i)=>a+w*st.s8[i], 0);
-          const z = t > 35.5 ? ['Vasodilation & Sweating (>35.5°C)','danger'] : t > 34.5 ? ['Mild Vasodilation','caution'] : t < 31 ? ['Strong Vasoconstriction (<31°C)','cold3'] : t < 33 ? ['Mild Vasoconstriction','cold1'] : ['Thermoneutral (33–34.5°C)','safe'];
+          const z = t >= 42 ? ['Thermal Pain / Burn Risk (≥42°C)','extreme'] : t > 39.5 ? ['Hyperthermic Skin (>39.5°C)','extreme'] : t > 35.5 ? ['Vasodilation & Sweating (>35.5°C)','danger'] : t > 34.5 ? ['Mild Vasodilation','caution'] : t < 15 ? ['Frostbite / Severe Cold (<15°C)','cold4'] : t < 24 ? ['Hypothermic Skin (<24°C)','cold4'] : t < 31 ? ['Strong Vasoconstriction (<31°C)','cold3'] : t < 33 ? ['Mild Vasoconstriction','cold1'] : ['Thermoneutral (33–34.5°C)','safe'];
           sec.querySelector('#tsk-val').textContent = U.valT(t).toFixed(2);
           sec.querySelector('#tsk-unit').textContent = `°${app.tempUnit}`;
           sec.querySelector('#tsk-badge').innerHTML = badgeHTML(z[0], z[1]);
         };
         const envBox = sec.querySelector('#tsk-env');
-        mountSlider(envBox, { label:'Air Temp', sym:'Ta', kind:'temp', min:0, max:45, step:0.5, getVal:()=>st.ta, setVal:v=>st.ta=v, onUpdate:update });
-        mountSlider(envBox, { label:'Mean Radiant Temp', sym:'Tr', kind:'temp', min:0, max:55, step:0.5, getVal:()=>st.tr, setVal:v=>st.tr=v, onUpdate:update });
-        mountSlider(envBox, { label:'Air Velocity', sym:'v', kind:'wind', min:0, max:5, step:0.05, getVal:()=>st.v, setVal:v=>st.v=v, onUpdate:update });
-        mountSlider(envBox, { label:'Metabolic Rate', sym:'M', kind:'raw', min:0.8, max:4, step:0.1, unit:'met', getVal:()=>st.met, setVal:v=>st.met=v, onUpdate:update });
-        mountSlider(envBox, { label:'Clothing', sym:'Icl', kind:'raw', min:0, max:2, step:0.05, unit:'clo', getVal:()=>st.clo, setVal:v=>st.clo=v, onUpdate:update });
+        mountSlider(envBox, { label:'Air Temp', sym:'Ta', kind:'temp', min:-50, max:70, step:0.5, getVal:()=>st.ta, setVal:v=>st.ta=v, onUpdate:update });
+        mountSlider(envBox, { label:'Mean Radiant Temp', sym:'Tr', kind:'temp', min:-50, max:100, step:0.5, getVal:()=>st.tr, setVal:v=>st.tr=v, onUpdate:update });
+        mountSlider(envBox, { label:'Air Velocity', sym:'v', kind:'wind', min:0, max:25, step:0.1, getVal:()=>st.v, setVal:v=>st.v=v, onUpdate:update });
+        mountSlider(envBox, { label:'Metabolic Rate', sym:'M', kind:'raw', min:0.5, max:6, step:0.1, unit:'met', getVal:()=>st.met, setVal:v=>st.met=v, onUpdate:update });
+        mountSlider(envBox, { label:'Clothing', sym:'Icl', kind:'raw', min:0, max:3.5, step:0.05, unit:'clo', getVal:()=>st.clo, setVal:v=>st.clo=v, onUpdate:update });
 
         const mountSites = (el, labels, arr) => {
           labels.forEach((lbl, i) => {
@@ -1650,6 +1928,7 @@
         mountSites(sec.querySelector('#tsk-4pt'), ['Chest (0.30)','Upper Arm (0.30)','Thigh (0.20)','Calf (0.20)'], st.s4);
         mountSites(sec.querySelector('#tsk-8pt'), ['Forehead','R. Scapula','L. Chest','Upper Arm','Lower Arm','L. Hand','Ant. Thigh','L. Calf'], st.s8);
 
+        sec.querySelector('#tsk-ov').addEventListener('change', (e) => { st.override = e.target.checked; update(); });
         sec.querySelectorAll('.tsk-m').forEach(b => b.addEventListener('click', () => {
           st.mode = b.dataset.m;
           sec.querySelectorAll('.tsk-m').forEach(x=>x.classList.toggle('active',x===b));
@@ -1660,13 +1939,15 @@
           sec.querySelector('#tsk-8pt').classList.toggle('grid', st.mode === '8pt');
           update();
         }));
+        attachReset(sec, () => { Object.assign(st, DEF()); sec.querySelector('#tsk-ov').checked = true; });
         app.updaters.push(update); update();
       })();
 
-      // PMV / PPD (ISO 7730)
+      // PMV / PPD
       (() => {
         const sec = createView('pmv', 'PMV & PPD (ISO 7730)', 'Fanger iterative solver for Predicted Mean Vote & Percentage Dissatisfied');
-        const st = { ta: 24, tr: 24, v: 0.15, rh: 50, td: 12.9, humMode: 'rh', met: 1.2, clo: 0.5 };
+        const DEF = () => ({ ta: 24, tr: 24, v: 0.15, rh: 50, td: 12.9, humMode: 'rh', met: 1.2, clo: 0.5 });
+        const st = DEF();
         const div = document.createElement('div');
         div.className = 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start';
         div.innerHTML = `
@@ -1692,110 +1973,121 @@
           sec.querySelector('#pmv-tcl').textContent = U.fmtT(r.tcl);
           sec.querySelector('#pmv-badge').innerHTML = badgeHTML(c[0], c[1]);
         };
-        mountSlider(sec.querySelector('#pmv-ta'), { label:'Air Temp', sym:'Ta', kind:'temp', min:10, max:35, step:0.1, getVal:()=>st.ta, setVal:v=>st.ta=v, onUpdate:update });
-        mountSlider(sec.querySelector('#pmv-tr'), { label:'Mean Radiant Temp', sym:'Tr', kind:'temp', min:10, max:45, step:0.1, getVal:()=>st.tr, setVal:v=>st.tr=v, onUpdate:update });
-        mountSlider(sec.querySelector('#pmv-v'), { label:'Air Velocity', sym:'v', kind:'wind', min:0, max:2, step:0.02, getVal:()=>st.v, setVal:v=>st.v=v, onUpdate:update });
-        mountMoisture(sec.querySelector('#pmv-moist'), st, update, false);
-        mountSlider(sec.querySelector('#pmv-met'), { label:'Metabolic Rate', sym:'M', kind:'raw', min:0.8, max:4, step:0.1, unit:'met', getVal:()=>st.met, setVal:v=>st.met=v, onUpdate:update });
-        mountSlider(sec.querySelector('#pmv-clo'), { label:'Clothing Insulation', sym:'Icl', kind:'raw', min:0, max:2, step:0.05, unit:'clo', getVal:()=>st.clo, setVal:v=>st.clo=v, onUpdate:update });
+        mountSlider(sec.querySelector('#pmv-ta'), { label:'Air Temp', sym:'Ta', kind:'temp', min:0, max:45, step:0.1, getVal:()=>st.ta, setVal:v=>st.ta=v, onUpdate:update });
+        mountSlider(sec.querySelector('#pmv-tr'), { label:'Mean Radiant Temp', sym:'Tr', kind:'temp', min:0, max:55, step:0.1, getVal:()=>st.tr, setVal:v=>st.tr=v, onUpdate:update });
+        mountSlider(sec.querySelector('#pmv-v'), { label:'Air Velocity', sym:'v', kind:'wind', min:0, max:5, step:0.02, getVal:()=>st.v, setVal:v=>st.v=v, onUpdate:update });
+        const moist = mountMoisture(sec.querySelector('#pmv-moist'), st, update, { useShared: false });
+        mountSlider(sec.querySelector('#pmv-met'), { label:'Metabolic Rate', sym:'M', kind:'raw', min:0.7, max:5, step:0.1, unit:'met', getVal:()=>st.met, setVal:v=>st.met=v, onUpdate:update });
+        mountSlider(sec.querySelector('#pmv-clo'), { label:'Clothing Insulation', sym:'Icl', kind:'raw', min:0, max:3, step:0.05, unit:'clo', getVal:()=>st.clo, setVal:v=>st.clo=v, onUpdate:update });
+        attachReset(sec, () => { Object.assign(st, DEF()); moist.setMode('rh'); });
         app.updaters.push(update); update();
       })();
     }
 
     // =========================================================================
-    // 8. MOUNT 5 METEOROLOGICAL PHYSICS CALCULATORS (ISO / WMO)
+    // 8. MOUNT 5 ATMOSPHERIC & THERMODYNAMIC PHYSICS CALCULATORS (WMO / ISO)
     // =========================================================================
     function mountMetPhysics() {
-      // 1. Psychrometrics & Moisture
+      // 1. Psychrometrics & Moisture (FIXED RHi > 100% below 0°C + Depressions)
       (() => {
-        const sec = createView('psychro', 'Psychrometrics & Moisture', 'WMO / Buck (1996) — Complete moist-air thermodynamic state');
-        const st = { ta: app.shared.ta, rh: app.shared.rh, td: app.shared.td, humMode: 'rh', pressure: app.shared.pressure };
+        const sec = createView('psychro', 'Psychrometrics & Moisture', 'WMO / Buck (1996) — Uncapped RHi (>100% Ice Supersaturation), Frost Point & Depressions');
+        const DEF = () => ({ ta: -10.0, rh: 92, td: -11.0, humMode: 'rh', pressure: 1013.25 });
+        const st = DEF();
         const div = document.createElement('div');
         div.className = 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start';
         div.innerHTML = `
-          <div class="lg:col-span-5 card p-6 flex flex-col gap-4"><div id="ps-ta"></div><div id="ps-moist"></div><div id="ps-p"></div></div>
+          <div class="lg:col-span-5 card p-6 flex flex-col gap-4">
+            <div id="ps-ta"></div><div id="ps-moist"></div><div id="ps-p"></div>
+            <div id="ps-ice-badge" class="pt-2"></div>
+          </div>
           <div class="lg:col-span-7 flex flex-col gap-4">
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
-              ${[['es','Sat. VP Water (es)'],['esi','Sat. VP Ice (esi)'],['ea','Vapor Pressure (e)'],['td','Dew Point (Td)'],['tf','Frost Point (Tf)'],['rhi','RH over Ice (RHi)'],['tw','Wet Bulb (Tw)'],['w','Mixing Ratio (w)'],['q','Specific Hum. (q)'],['rhov','Abs. Humidity (ρv)'],['vpd','VPD'],['tv','Virtual Temp (Tv)']].map(([k,l])=>
+              ${[['es','Sat. VP Water (es)'],['esi','Sat. VP Ice (esi)'],['ea','Vapor Pressure (e)'],['rhi','RH over Ice (RHi)'],['td','Dew Point (Td)'],['tf','Frost Point (Tf)'],['tw','Wet Bulb (Tw)'],['tddep','Dew Pt Depr. (Ta−Td)'],['twdep','Wet Bulb Depr. (Ta−Tw)'],['w','Mixing Ratio (w)'],['q','Specific Hum. (q)'],['vpd','VPD / Tv']].map(([k,l])=>
                 `<div class="card p-3.5"><div class="text-[11px] font-mono text-muted">${l}</div><div id="ps-${k}" class="text-lg font-mono font-semibold mt-1 tabular-nums">--</div></div>`).join('')}
             </div>
-            ${formulaFooter('Moist Air Psychrometrics', 'WMO / Buck (1996)', 'w = 0.62198·e/(P−e) · q = w/(1+w) · T<sub>v</sub> = T·(1 + 0.61·w)')}
+            ${formulaFooter('Moist Air Psychrometrics & Ice Supersaturation', 'WMO · Buck (1996)', 'e = RH·e<sub>s,water</sub>(T<sub>a</sub>)/100 · RHi = 100·e / e<sub>s,ice</sub>(T<sub>a</sub>) · Below 0°C, e<sub>s,water</sub> &gt; e<sub>s,ice</sub> so RHi can exceed 100%.')}
           </div>`;
         sec.appendChild(div);
         const update = () => {
           if (app.sync) { st.ta = app.shared.ta; st.rh = app.shared.rh; st.td = app.shared.td; st.pressure = app.shared.pressure; }
           const es = M.esWaterHpa(st.ta), esi = M.esIceHpa(st.ta), ea = M.eaHpa(st.ta, st.rh);
-          const td = M.dewPoint(st.ta, st.rh), tf = M.frostPoint(st.ta, st.rh), tw = M.psychroTw(st.ta, st.rh, st.pressure);
-          const rhi = Math.min(200, (ea / esi) * 100);
-          const w = 0.62198 * (ea / Math.max(1, st.pressure - ea));
-          const q = w / (1 + w);
-          const rhov = (ea * 100) / (461.495 * (st.ta + 273.15)) * 1000; // g/m3
-          const vpd = Math.max(0, es - ea) / 10; // kPa
+          const td = M.dewPointFromEa(ea), tf = M.frostPointFromEa(ea), tw = M.psychroTw(st.ta, st.rh, st.pressure);
+          const rhi = M.rhiFromEa(st.ta, ea);
+          const w = 0.62198 * (ea / Math.max(1, st.pressure - ea)), q = w / (1 + w);
+          const vpd = Math.max(0, es - ea) / 10;
           const tv = (st.ta + 273.15) * (1 + 0.61 * w) - 273.15;
           sec.querySelector('#ps-es').textContent = `${es.toFixed(2)} hPa`;
           sec.querySelector('#ps-esi').textContent = `${esi.toFixed(2)} hPa`;
           sec.querySelector('#ps-ea').textContent = `${ea.toFixed(2)} hPa`;
+          sec.querySelector('#ps-rhi').textContent = `${rhi.toFixed(1)} %`;
           sec.querySelector('#ps-td').textContent = U.fmtT(td);
           sec.querySelector('#ps-tf').textContent = st.ta <= 0 ? U.fmtT(tf) : 'N/A (>0°C)';
-          sec.querySelector('#ps-rhi').textContent = `${rhi.toFixed(1)} %`;
           sec.querySelector('#ps-tw').textContent = U.fmtT(tw);
+          sec.querySelector('#ps-tddep').textContent = U.fmtDT(st.ta - td);
+          sec.querySelector('#ps-twdep').textContent = U.fmtDT(st.ta - tw);
           sec.querySelector('#ps-w').textContent = `${(w*1000).toFixed(2)} g/kg`;
           sec.querySelector('#ps-q').textContent = `${(q*1000).toFixed(2)} g/kg`;
-          sec.querySelector('#ps-rhov').textContent = `${rhov.toFixed(2)} g/m³`;
-          sec.querySelector('#ps-vpd').textContent = `${vpd.toFixed(2)} kPa`;
-          sec.querySelector('#ps-tv').textContent = U.fmtT(tv);
+          sec.querySelector('#ps-vpd').textContent = `${vpd.toFixed(2)} kPa · ${U.fmtT(tv)}`;
+          sec.querySelector('#ps-ice-badge').innerHTML = (st.ta < 0 && rhi > 100)
+            ? badgeHTML(`Supersaturated w.r.t. Ice (RHi = ${rhi.toFixed(1)}%) — Ice Crystal / Frost Growth`, 'cold2')
+            : st.ta < 0 ? badgeHTML(`Sub-freezing (RHi = ${rhi.toFixed(1)}%)`, 'cold1') : badgeHTML('Above Freezing (Liquid Phase)', 'neutral');
         };
-        mountSlider(sec.querySelector('#ps-ta'), { label:'Air Temperature', sym:'Ta', kind:'temp', min:-40, max:55, step:0.1, sharedKey:'ta', getVal:()=>st.ta, setVal:v=>st.ta=v, onUpdate:update });
-        mountMoisture(sec.querySelector('#ps-moist'), st, update, true);
-        mountSlider(sec.querySelector('#ps-p'), { label:'Pressure', sym:'P', kind:'raw', min:500, max:1080, step:0.5, unit:'hPa', sharedKey:'pressure', getVal:()=>st.pressure, setVal:v=>st.pressure=v, onUpdate:update });
+        mountSlider(sec.querySelector('#ps-ta'), { label:'Air Temperature', sym:'Ta', kind:'temp', min:-60, max:60, step:0.1, sharedKey:'ta', getVal:()=>st.ta, setVal:v=>st.ta=v, onUpdate:update });
+        const moist = mountMoisture(sec.querySelector('#ps-moist'), st, update, { useShared: true });
+        mountSlider(sec.querySelector('#ps-p'), { label:'Pressure', sym:'P', kind:'raw', min:300, max:1080, step:0.5, unit:'hPa', sharedKey:'pressure', getVal:()=>st.pressure, setVal:v=>st.pressure=v, onUpdate:update });
+        attachReset(sec, () => { Object.assign(st, DEF()); if (app.sync) Object.assign(app.shared, { ta: st.ta, rh: st.rh, td: st.td, pressure: st.pressure }); moist.setMode('rh'); });
         app.updaters.push(update); update();
       })();
 
-      // 2. Thermodynamics & Stability (Bolton 1980)
+      // 2. Thermodynamics & Stability (Theta, Theta-V, Theta-E, Exact Theta-W, Depressions, LCL)
       (() => {
-        const sec = createView('thermo', 'Thermodynamics & Stability', 'WMO / Bolton (1980) — Potential Temperatures, LCL & Lapse Rates');
-        const st = { ta: app.shared.ta, rh: app.shared.rh, td: app.shared.td, humMode: 'rh', pressure: app.shared.pressure };
+        const sec = createView('thermo', 'Thermodynamics & Stability', 'WMO / Bolton (1980) — θ, θv, θe, Exact Iterative θw, Dew/Wet-Bulb Depressions & LCL');
+        const DEF = () => ({ ta: 25.0, rh: 60, td: 16.7, humMode: 'rh', pressure: 1000.0 });
+        const st = DEF();
         const div = document.createElement('div');
         div.className = 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start';
         div.innerHTML = `
           <div class="lg:col-span-5 card p-6 flex flex-col gap-4"><div id="th-ta"></div><div id="th-moist"></div><div id="th-p"></div></div>
           <div class="lg:col-span-7 flex flex-col gap-4">
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-              ${[['th','Potential Temp (θ)'],['the','Equiv. Pot. (θe)'],['thw','Wet-Bulb Pot. (θw)'],['tlcl','LCL Temp (TLCL)'],['plcl','LCL Pressure'],['zlcl','LCL Height (zLCL)'],['gd','Dry Lapse (Γd)'],['gm','Moist Lapse (Γm)']].map(([k,l])=>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+              ${[['th','Potential Temp (θ)'],['thv','Virtual Pot. (θv)'],['the','Equiv. Pot. (θe)'],['thw','Wet-Bulb Pot. (θw)'],['tddep','Dew Pt Depression'],['twdep','Wet Bulb Depression'],['tlcl','LCL Temp (TLCL)'],['plcl','LCL Pressure'],['zlcl','LCL Height (zLCL)'],['gd','Dry Lapse (Γd)'],['gm','Moist Lapse (Γm)'],['tw','Parcel Wet Bulb']].map(([k,l])=>
                 `<div class="card p-3.5"><div class="text-[11px] font-mono text-muted">${l}</div><div id="th-${k}" class="text-lg font-mono font-semibold mt-1 tabular-nums">--</div></div>`).join('')}
             </div>
-            ${formulaFooter('Bolton (1980) Equivalent Potential Temp & LCL', 'WMO / Bolton (1980)', 'θ = T·(1000/P)<sup>0.2854(1−0.28w)</sup> · T<sub>LCL</sub> = 1/[1/(T<sub>d</sub>−56) + ln(T/T<sub>d</sub>)/800] + 56')}
+            ${formulaFooter('Bolton (1980) & Exact Moist-Adiabatic θw', 'WMO / Bolton (1980)', 'θ = T·(1000/P)<sup>0.2854(1−0.28w)</sup> · θ<sub>w</sub> solved iteratively where θ<sub>e,sat</sub>(θ<sub>w</sub>, 1000 hPa) = θ<sub>e</sub>')}
           </div>`;
         sec.appendChild(div);
         const update = () => {
           if (app.sync) { st.ta = app.shared.ta; st.rh = app.shared.rh; st.td = app.shared.td; st.pressure = app.shared.pressure; }
           const r = M.thermo(st.ta, st.rh, st.pressure);
           sec.querySelector('#th-th').textContent = U.fmtT(r.thetaC);
+          sec.querySelector('#th-thv').textContent = U.fmtT(r.thetaVC);
           sec.querySelector('#th-the').textContent = U.fmtT(r.thetaEC);
           sec.querySelector('#th-thw').textContent = U.fmtT(r.thetaWC);
+          sec.querySelector('#th-tddep').textContent = U.fmtDT(r.tdDep);
+          sec.querySelector('#th-twdep').textContent = U.fmtDT(r.twDep);
           sec.querySelector('#th-tlcl').textContent = U.fmtT(r.tlclC);
           sec.querySelector('#th-plcl').textContent = `${r.plcl.toFixed(1)} hPa`;
           sec.querySelector('#th-zlcl').textContent = `${r.zlcl.toFixed(0)} m`;
           sec.querySelector('#th-gd').textContent = `${r.gammaD.toFixed(2)} K/km`;
           sec.querySelector('#th-gm').textContent = `${r.gammaM.toFixed(2)} K/km`;
+          sec.querySelector('#th-tw').textContent = U.fmtT(r.twC);
         };
-        mountSlider(sec.querySelector('#th-ta'), { label:'Air Temperature', sym:'Ta', kind:'temp', min:-40, max:50, step:0.1, sharedKey:'ta', getVal:()=>st.ta, setVal:v=>st.ta=v, onUpdate:update });
-        mountMoisture(sec.querySelector('#th-moist'), st, update, true);
-        mountSlider(sec.querySelector('#th-p'), { label:'Pressure', sym:'P', kind:'raw', min:300, max:1060, step:1, unit:'hPa', sharedKey:'pressure', getVal:()=>st.pressure, setVal:v=>st.pressure=v, onUpdate:update });
+        mountSlider(sec.querySelector('#th-ta'), { label:'Air Temperature', sym:'Ta', kind:'temp', min:-60, max:55, step:0.1, sharedKey:'ta', getVal:()=>st.ta, setVal:v=>st.ta=v, onUpdate:update });
+        const moist = mountMoisture(sec.querySelector('#th-moist'), st, update, { useShared: true });
+        mountSlider(sec.querySelector('#th-p'), { label:'Pressure', sym:'P', kind:'raw', min:200, max:1060, step:1, unit:'hPa', sharedKey:'pressure', getVal:()=>st.pressure, setVal:v=>st.pressure=v, onUpdate:update });
+        attachReset(sec, () => { Object.assign(st, DEF()); moist.setMode('rh'); });
         app.updaters.push(update); update();
       })();
 
-      // 3. Barometry & ISO 2533 Standard Atmosphere
+      // 3. Barometry & ISA (ISO 2533)
       (() => {
         const sec = createView('baro', 'Barometry & Standard Atmosphere', 'ISO 2533 / WMO — Sea-Level Pressure, QNH, Density Altitude & ISA Lookup');
-        const st = { pStn: 985, elev: 250, ta: 20, isaAlt: 1500 };
+        const DEF = () => ({ pStn: 985, elev: 250, ta: 20, isaAlt: 1500 });
+        const st = DEF();
         const div = document.createElement('div');
         div.className = 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start';
         div.innerHTML = `
-          <div class="lg:col-span-5 card p-6 flex flex-col gap-4">
-            <div id="ba-p"></div><div id="ba-z"></div><div id="ba-ta"></div>
-            <div class="pt-3 border-t hairline"><div id="ba-isa"></div></div>
-          </div>
+          <div class="lg:col-span-5 card p-6 flex flex-col gap-4"><div id="ba-p"></div><div id="ba-z"></div><div id="ba-ta"></div><div class="pt-3 border-t hairline"><div id="ba-isa"></div></div></div>
           <div class="lg:col-span-7 flex flex-col gap-4">
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
               ${[['slp','Sea-Level Press. (SLP)'],['qnh','Altimeter (QNH)'],['pa','Pressure Altitude'],['da','Density Altitude'],['rho','Air Density (ρ)'],['isa','ISA @ Lookup Alt']].map(([k,l])=>
@@ -1809,7 +2101,7 @@
           const qnh = st.pStn * Math.pow(1 + (Math.pow(1013.25 / st.pStn, 0.190284) * 0.0065 * st.elev) / 288.15, 5.25588);
           const pa = 44330.77 * (1 - Math.pow(st.pStn / 1013.25, 0.190263));
           const isaAtPa = M.isa(Math.max(0, pa));
-          const da = pa + 36.576 * (st.ta - isaAtPa.tempC); // ~120 ft/°C = 36.576 m/°C
+          const da = pa + 36.576 * (st.ta - isaAtPa.tempC);
           const rho = (st.pStn * 100) / (287.058 * (st.ta + 273.15));
           const isa = M.isa(st.isaAlt);
           sec.querySelector('#ba-slp').textContent = `${slp.toFixed(2)} hPa`;
@@ -1819,17 +2111,19 @@
           sec.querySelector('#ba-rho').textContent = `${rho.toFixed(3)} kg/m³`;
           sec.querySelector('#ba-isa').textContent = `${U.fmtT(isa.tempC)} · ${isa.pressHpa.toFixed(1)} hPa`;
         };
-        mountSlider(sec.querySelector('#ba-p'), { label:'Station Pressure', sym:'Pstn', kind:'raw', min:500, max:1060, step:0.5, unit:'hPa', getVal:()=>st.pStn, setVal:v=>st.pStn=v, onUpdate:update });
-        mountSlider(sec.querySelector('#ba-z'), { label:'Station Elevation', sym:'z', kind:'raw', min:0, max:5000, step:10, unit:'m', getVal:()=>st.elev, setVal:v=>st.elev=v, onUpdate:update });
-        mountSlider(sec.querySelector('#ba-ta'), { label:'Air Temperature', sym:'Ta', kind:'temp', min:-40, max:50, step:0.5, getVal:()=>st.ta, setVal:v=>st.ta=v, onUpdate:update });
-        mountSlider(sec.querySelector('#ba-isa'), { label:'ISA Lookup Altitude', sym:'h', kind:'raw', min:0, max:30000, step:100, unit:'m', getVal:()=>st.isaAlt, setVal:v=>st.isaAlt=v, onUpdate:update });
+        mountSlider(sec.querySelector('#ba-p'), { label:'Station Pressure', sym:'Pstn', kind:'raw', min:400, max:1080, step:0.5, unit:'hPa', getVal:()=>st.pStn, setVal:v=>st.pStn=v, onUpdate:update });
+        mountSlider(sec.querySelector('#ba-z'), { label:'Station Elevation', sym:'z', kind:'raw', min:-400, max:6000, step:10, unit:'m', getVal:()=>st.elev, setVal:v=>st.elev=v, onUpdate:update });
+        mountSlider(sec.querySelector('#ba-ta'), { label:'Air Temperature', sym:'Ta', kind:'temp', min:-60, max:55, step:0.5, getVal:()=>st.ta, setVal:v=>st.ta=v, onUpdate:update });
+        mountSlider(sec.querySelector('#ba-isa'), { label:'ISA Lookup Altitude', sym:'h', kind:'raw', min:0, max:32000, step:100, unit:'m', getVal:()=>st.isaAlt, setVal:v=>st.isaAlt=v, onUpdate:update });
+        attachReset(sec, () => Object.assign(st, DEF()));
         app.updaters.push(update); update();
       })();
 
-      // 4. Wind & Boundary Layer Physics
+      // 4. Wind & Boundary Layer
       (() => {
         const sec = createView('windphys', 'Wind & Boundary Layer Physics', 'Logarithmic Profile, Power Law Shear, WMO Beaufort, Dynamic Pressure & Geostrophic Wind');
-        const st = { v1: 5.0, z1: 10, z2: 2, z0: 0.03, alpha: 0.143, dp: 4.0, lat: 45 };
+        const DEF = () => ({ v1: 5.0, z1: 10, z2: 2, z0: 0.03, alpha: 0.143, dp: 4.0, lat: 45 });
+        const st = DEF();
         const div = document.createElement('div');
         div.className = 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start';
         div.innerHTML = `
@@ -1864,247 +2158,308 @@
           const bft = bftScale.find(x => st.v1 < x[0])[1];
           const q = 0.5 * 1.225 * st.v1 * st.v1;
           const f = 2 * 7.2921e-5 * Math.sin((Math.max(5, Math.abs(st.lat)) * Math.PI) / 180);
-          const vg = (st.dp * 100 / 100000) / (1.225 * f); // dp in hPa per 100 km
+          const vg = (st.dp * 100 / 100000) / (1.225 * f);
           sec.querySelector('#wp-vlog').textContent = U.fmtV(vLog, 2);
           sec.querySelector('#wp-vpow').textContent = U.fmtV(vPow, 2);
           sec.querySelector('#wp-bft').textContent = `Force ${bft}`;
           sec.querySelector('#wp-q').textContent = `${q.toFixed(1)} Pa`;
           sec.querySelector('#wp-vg').textContent = U.fmtV(vg, 1);
         };
-        mountSlider(sec.querySelector('#wp-v1'), { label:'Measured Wind (z₁)', sym:'v₁', kind:'wind', min:0.1, max:40, step:0.2, getVal:()=>st.v1, setVal:v=>st.v1=v, onUpdate:update });
-        mountSlider(sec.querySelector('#wp-z1'), { label:'Measured Height', sym:'z₁', kind:'raw', min:1, max:100, step:1, unit:'m', getVal:()=>st.z1, setVal:v=>st.z1=v, onUpdate:update });
-        mountSlider(sec.querySelector('#wp-z2'), { label:'Target Height', sym:'z₂', kind:'raw', min:0.5, max:150, step:0.5, unit:'m', getVal:()=>st.z2, setVal:v=>st.z2=v, onUpdate:update });
-        mountSlider(sec.querySelector('#wp-dp'), { label:'Press. Gradient', sym:'ΔP/100km', kind:'raw', min:0.5, max:15, step:0.1, unit:'hPa', getVal:()=>st.dp, setVal:v=>st.dp=v, onUpdate:update });
+        mountSlider(sec.querySelector('#wp-v1'), { label:'Measured Wind (z₁)', sym:'v₁', kind:'wind', min:0.1, max:60, step:0.2, getVal:()=>st.v1, setVal:v=>st.v1=v, onUpdate:update });
+        mountSlider(sec.querySelector('#wp-z1'), { label:'Measured Height', sym:'z₁', kind:'raw', min:1, max:200, step:1, unit:'m', getVal:()=>st.z1, setVal:v=>st.z1=v, onUpdate:update });
+        mountSlider(sec.querySelector('#wp-z2'), { label:'Target Height', sym:'z₂', kind:'raw', min:0.5, max:250, step:0.5, unit:'m', getVal:()=>st.z2, setVal:v=>st.z2=v, onUpdate:update });
+        mountSlider(sec.querySelector('#wp-dp'), { label:'Press. Gradient', sym:'ΔP/100km', kind:'raw', min:0.2, max:20, step:0.1, unit:'hPa', getVal:()=>st.dp, setVal:v=>st.dp=v, onUpdate:update });
         mountSlider(sec.querySelector('#wp-lat'), { label:'Latitude', sym:'φ', kind:'raw', min:5, max:85, step:1, unit:'deg', getVal:()=>st.lat, setVal:v=>st.lat=v, onUpdate:update });
         sec.querySelector('#wp-z0').addEventListener('change', (e) => { st.z0 = parseFloat(e.target.value); update(); });
+        attachReset(sec, () => { Object.assign(st, DEF()); sec.querySelector('#wp-z0').value = '0.03'; });
         app.updaters.push(update); update();
       })();
 
-      // 5. Solar & Radiation Physics
+      // 5. Expanded Solar & Surface Radiation Budget (SW↓, SW↑, LW↓, LW↑, Rn, Solar Geometry)
       (() => {
-        const sec = createView('solar', 'Solar & Radiation Physics', 'Stefan-Boltzmann Radiance, Surface Net Radiation & Clear-Sky Solar Geometry');
-        const st = { tSurf: 25, swIn: 750, albedo: 0.23, lwIn: 340, lat: 41.8, doy: 172, hour: 12 };
+        const sec = createView('solar', 'Solar & Surface Radiation Budget', 'Incoming & Outgoing Shortwave/Longwave, Brutsaert Sky Emissivity, Net Radiation & Solar Geometry');
+        const DEF = () => ({ ta: 25, ts: 30, rh: 55, cld: 15, alb: 0.23, eps: 0.96, swAuto: true, swMan: 750, lat: 41.88, lon: -87.63, doy: 172, hour: 12 });
+        const st = DEF();
+        const div = document.createElement('div');
+        div.className = 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start';
+        div.innerHTML = `
+          <div class="lg:col-span-5 card p-6 flex flex-col gap-3">
+            <label class="inline-flex items-center gap-2 text-xs font-medium cursor-pointer border-b hairline pb-2">
+              <input id="sr-auto" type="checkbox" checked /><span>Auto-compute SW↓ from Solar Geometry &amp; Clouds</span>
+            </label>
+            <div id="sr-sw"></div><div id="sr-ts"></div><div id="sr-ta"></div><div id="sr-rh"></div>
+            <div id="sr-cld"></div><div id="sr-alb"></div><div id="sr-eps"></div>
+            <div class="pt-2 border-t hairline flex flex-col gap-2.5"><div id="sr-lat"></div><div id="sr-doy"></div><div id="sr-hr"></div></div>
+          </div>
+          <div class="lg:col-span-7 flex flex-col gap-4">
+            <div class="card p-6 flex flex-col gap-2">
+              <span class="text-xs font-mono uppercase tracking-wider text-muted">Total Net Surface Radiation (R<sub>n</sub>)</span>
+              <div class="flex items-baseline gap-2"><span id="sr-rn" class="text-5xl font-mono font-semibold tabular-nums">--</span><span class="text-xl font-mono text-muted">W/m²</span></div>
+              <div id="sr-rn-badge"></div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+              ${[['swi','Incoming SW (SW↓)'],['swo','Reflected SW (SW↑)'],['swn','Net Shortwave'],['lwi','Incoming LW (LW↓)'],['lwo','Outgoing LW (LW↑)'],['lwn','Net Longwave'],['elev','Solar Elev / Az'],['am','Optical Air Mass'],['day','Day Length']].map(([k,l])=>
+                `<div class="card p-3.5"><div class="text-[11px] font-mono text-muted">${l}</div><div id="sr-${k}" class="text-lg font-mono font-semibold mt-1 tabular-nums">--</div></div>`).join('')}
+            </div>
+            ${formulaFooter('Full Surface Radiation Budget', 'WMO · Brutsaert (1975)', 'R<sub>n</sub> = (SW↓ − SW↑) + (LW↓ − LW↑) · SW↑ = α·SW↓ · LW↓ = ε<sub>sky</sub>σT<sub>a</sub>⁴ · LW↑ = ε<sub>s</sub>σT<sub>s</sub>⁴ + (1−ε<sub>s</sub>)LW↓')}
+          </div>`;
+        sec.appendChild(div);
+        let swSl;
+        const update = () => {
+          const sigma = 5.670374419e-8;
+          const geo = M.solarPosition(st.lat, st.lon, st.doy, st.hour, st.cld / 100);
+          const swIn = st.swAuto ? geo.ghi : st.swMan;
+          const swOut = swIn * st.alb;
+          const swNet = swIn - swOut;
+          const ea = M.eaHpa(st.ta, st.rh);
+          const taK = st.ta + 273.15, tsK = st.ts + 273.15;
+          const epsClear = Math.min(1, 1.24 * Math.pow(ea / taK, 1 / 7));
+          const N = st.cld / 100;
+          const epsSky = (1 - 0.84 * N) * epsClear + 0.84 * N;
+          const lwIn = epsSky * sigma * Math.pow(taK, 4);
+          const lwOut = st.eps * sigma * Math.pow(tsK, 4) + (1 - st.eps) * lwIn;
+          const lwNet = lwIn - lwOut;
+          const rn = swNet + lwNet;
+
+          sec.querySelector('#sr-rn').textContent = rn.toFixed(1);
+          sec.querySelector('#sr-rn-badge').innerHTML = rn > 50 ? badgeHTML('Net Radiative Heating (Daytime Surplus)', 'warn') : rn < -20 ? badgeHTML('Net Radiative Cooling (Nighttime Deficit)', 'cold2') : badgeHTML('Near Radiative Equilibrium', 'neutral');
+          sec.querySelector('#sr-swi').textContent = `${swIn.toFixed(1)} W/m²`;
+          sec.querySelector('#sr-swo').textContent = `${swOut.toFixed(1)} W/m²`;
+          sec.querySelector('#sr-swn').textContent = `${swNet.toFixed(1)} W/m²`;
+          sec.querySelector('#sr-lwi').textContent = `${lwIn.toFixed(1)} W/m²`;
+          sec.querySelector('#sr-lwo').textContent = `${lwOut.toFixed(1)} W/m²`;
+          sec.querySelector('#sr-lwn').textContent = `${lwNet.toFixed(1)} W/m²`;
+          sec.querySelector('#sr-elev').textContent = `${geo.elev.toFixed(1)}° / ${geo.az.toFixed(0)}°`;
+          sec.querySelector('#sr-am').textContent = geo.am ? geo.am.toFixed(2) : 'Night';
+          sec.querySelector('#sr-day').textContent = `${geo.dayLen.toFixed(1)} hrs`;
+        };
+        swSl = mountSlider(sec.querySelector('#sr-sw'), { label:'Manual SW↓', sym:'SW↓', kind:'raw', min:0, max:1300, step:10, unit:'W/m²', getVal:()=>st.swMan, setVal:v=>st.swMan=v, onUpdate:update });
+        swSl.setDisabled(true);
+        mountSlider(sec.querySelector('#sr-ts'), { label:'Surface Temp', sym:'Ts', kind:'temp', min:-50, max:80, step:0.5, getVal:()=>st.ts, setVal:v=>st.ts=v, onUpdate:update });
+        mountSlider(sec.querySelector('#sr-ta'), { label:'Air Temp', sym:'Ta', kind:'temp', min:-50, max:55, step:0.5, getVal:()=>st.ta, setVal:v=>st.ta=v, onUpdate:update });
+        mountSlider(sec.querySelector('#sr-rh'), { label:'Relative Humidity', sym:'RH', kind:'raw', min:5, max:100, step:1, unit:'%', getVal:()=>st.rh, setVal:v=>st.rh=v, onUpdate:update });
+        mountSlider(sec.querySelector('#sr-cld'), { label:'Cloud Cover', sym:'N', kind:'raw', min:0, max:100, step:5, unit:'%', getVal:()=>st.cld, setVal:v=>st.cld=v, onUpdate:update });
+        mountSlider(sec.querySelector('#sr-alb'), { label:'Surface Albedo', sym:'α', kind:'raw', min:0.03, max:0.95, step:0.01, unit:'', getVal:()=>st.alb, setVal:v=>st.alb=v, onUpdate:update });
+        mountSlider(sec.querySelector('#sr-eps'), { label:'Surface Emissivity', sym:'εs', kind:'raw', min:0.7, max:1.0, step:0.01, unit:'', getVal:()=>st.eps, setVal:v=>st.eps=v, onUpdate:update });
+        mountSlider(sec.querySelector('#sr-lat'), { label:'Latitude', sym:'φ', kind:'raw', min:-90, max:90, step:0.5, unit:'deg', getVal:()=>st.lat, setVal:v=>st.lat=v, onUpdate:update });
+        mountSlider(sec.querySelector('#sr-doy'), { label:'Day of Year', sym:'DOY', kind:'raw', min:1, max:365, step:1, unit:'day', getVal:()=>st.doy, setVal:v=>st.doy=v, onUpdate:update });
+        mountSlider(sec.querySelector('#sr-hr'), { label:'Solar Hour', sym:'h', kind:'raw', min:0, max:24, step:0.25, unit:'hr', getVal:()=>st.hour, setVal:v=>st.hour=v, onUpdate:update });
+        sec.querySelector('#sr-auto').addEventListener('change', (e) => { st.swAuto = e.target.checked; swSl.setDisabled(st.swAuto); update(); });
+        attachReset(sec, () => { Object.assign(st, DEF()); sec.querySelector('#sr-auto').checked = true; swSl.setDisabled(true); });
+        app.updaters.push(update); update();
+      })();
+    }
+
+    // =========================================================================
+    // 9. MOUNT NEW WEATHER & ENVIRONMENTAL CALCULATORS (FOG, SNOW, ETo, FIRE, CONVECT)
+    // =========================================================================
+    function mountWeatherEnv() {
+      // 1. Fog, Freezing Fog & Ice Fog Possibility Calculator
+      (() => {
+        const sec = createView('fog', 'Fog, Freezing Fog & Ice Fog', 'Unified diagnostic for Radiation/Advection Fog, Supercooled Freezing Fog & Ice Fog (RHi)');
+        const DEF = () => ({ ta: -4.0, rh: 96, td: -4.5, humMode: 'rh', v: 1.5, cld: 10, nuclei: 1.0 });
+        const st = DEF();
+        const div = document.createElement('div');
+        div.className = 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start';
+        div.innerHTML = `
+          <div class="lg:col-span-5 card p-6 flex flex-col gap-4">
+            <div id="fg-ta"></div><div id="fg-moist"></div><div id="fg-v"></div><div id="fg-cld"></div>
+            <div class="flex flex-col gap-1"><label class="text-xs font-medium">Aerosol / Condensation Nuclei</label>
+              <select id="fg-nuc" class="px-2.5 py-1.5 rounded-lg text-xs">
+                <option value="0.85">Clean Rural / Maritime</option>
+                <option value="1.0" selected>Standard Continental</option>
+                <option value="1.15">Urban / Industrial (Higher Ice/Fog Nuclei)</option>
+              </select>
+            </div>
+          </div>
+          <div class="lg:col-span-7 flex flex-col gap-4">
+            <div class="card p-6 flex flex-col gap-4">
+              <div class="flex items-center justify-between"><span class="text-xs font-mono uppercase tracking-wider text-muted">Fog Likelihood &amp; Phase</span><span id="fg-vis" class="text-xs font-mono text-muted">Est. Vis: --</span></div>
+              <div class="flex items-baseline gap-3"><span id="fg-prob" class="text-5xl font-mono font-semibold tabular-nums">--</span><span class="text-2xl font-mono text-muted">%</span></div>
+              <div id="fg-badges" class="flex flex-wrap gap-2"></div>
+              <div id="fg-note" class="text-xs text-muted leading-relaxed"></div>
+              <div class="grid grid-cols-3 gap-3 pt-3 border-t hairline text-xs font-mono">
+                <div><div class="text-muted">Ta − Td Spread</div><div id="fg-dep" class="font-semibold mt-0.5">--</div></div>
+                <div><div class="text-muted">RH over Water</div><div id="fg-rh" class="font-semibold mt-0.5">--</div></div>
+                <div><div class="text-muted">RH over Ice (RHi)</div><div id="fg-rhi" class="font-semibold mt-0.5">--</div></div>
+              </div>
+            </div>
+            ${formulaFooter('Fog, Freezing Fog & Ice Fog Diagnostics', 'WMO · NWS', 'Freezing Fog: supercooled liquid droplets (−10°C &lt; T<sub>a</sub> ≤ 0°C, rime icing).<br/>Ice Fog: suspended ice crystals (T<sub>a</sub> ≤ −10°C, especially ≤ −30°C with RHi ≥ 100%).')}
+          </div>`;
+        sec.appendChild(div);
+        const update = () => {
+          const ea = M.eaHpa(st.ta, st.rh), td = M.dewPointFromEa(ea), dep = Math.max(0, st.ta - td);
+          const rhi = M.rhiFromEa(st.ta, ea);
+          // Saturation score (uses both water depression & ice supersaturation when very cold)
+          const coldIceBoost = st.ta <= -15 && rhi >= 98 ? Math.min(1, (rhi - 95) / 15) : 0;
+          const satScore = Math.max(coldIceBoost, Math.exp(-Math.pow(dep / 2.2, 1.6)));
+          // Wind factor: light wind (0.5-3.5 m/s) optimal for radiation/mixing fog; >8 m/s disperses
+          const windScore = st.v < 0.3 ? 0.85 : st.v <= 3.5 ? 1.0 : Math.max(0.1, Math.exp(-(st.v - 3.5) / 4.5));
+          // Clear sky boosts radiative cooling fog
+          const skyScore = 0.78 + 0.22 * (1 - st.cld / 100);
+          const prob = Math.max(0, Math.min(100, satScore * windScore * skyScore * st.nuclei * 100));
+
+          // Phase & Type diagnosis
+          let type = 'No Fog Expected', tone = 'safe', note = 'Air is too dry or well-mixed for fog formation.';
+          let visKm = 16;
+          if (prob >= 55) {
+            visKm = Math.max(0.05, 1.2 * Math.pow(1 - prob / 105, 1.5));
+            if (st.ta <= -30) { type = 'Dense Ice Fog (Diamond Dust)'; tone = 'cold4'; note = 'Extreme cold: moisture sublimates directly into suspended ice crystals (RHi ≥ 100%).'; }
+            else if (st.ta <= -10) { type = rhi >= 100 ? 'Mixed Freezing / Ice Fog' : 'Freezing Fog (High Rime Risk)'; tone = 'cold3'; note = 'Both supercooled droplets and ice crystals present; hazardous rime accretion & slick roads.'; }
+            else if (st.ta <= 0) { type = 'Freezing Fog (Supercooled)'; tone = 'cold2'; note = 'Liquid droplets below 0°C freeze on contact with roads, bridges, and aircraft surfaces.'; }
+            else { type = st.v <= 2.5 && st.cld < 40 ? 'Radiation Fog' : 'Advection / Mixing Fog'; tone = 'caution'; note = 'Liquid fog droplets reducing surface visibility below 1 km (0.62 mi).'; }
+          } else if (prob >= 28) {
+            visKm = 1.5 + (55 - prob) * 0.25;
+            type = st.ta <= 0 ? 'Patchy Freezing Mist / Haze' : 'Mist / Patchy Fog Possible';
+            tone = 'neutral';
+            note = 'Marginal saturation; localized fog likely in low-lying valleys or near water.';
+          }
+
+          sec.querySelector('#fg-prob').textContent = prob.toFixed(0);
+          sec.querySelector('#fg-vis').textContent = `Est. Vis: ${visKm < 1 ? (visKm*1000).toFixed(0)+' m' : visKm.toFixed(1)+' km'} (${(visKm*0.62137).toFixed(2)} mi)`;
+          sec.querySelector('#fg-badges').innerHTML = badgeHTML(type, tone) + (st.ta < 0 && rhi >= 100 ? badgeHTML('Ice Supersaturated (RHi ≥ 100%)', 'cold3') : '');
+          sec.querySelector('#fg-note').textContent = note;
+          sec.querySelector('#fg-dep').textContent = U.fmtDT(dep);
+          sec.querySelector('#fg-rh').textContent = `${st.rh.toFixed(0)} %`;
+          sec.querySelector('#fg-rhi').textContent = `${rhi.toFixed(1)} %`;
+        };
+        mountSlider(sec.querySelector('#fg-ta'), { label:'Air Temperature', sym:'Ta', kind:'temp', min:-55, max:35, step:0.1, getVal:()=>st.ta, setVal:v=>st.ta=v, onUpdate:update });
+        const moist = mountMoisture(sec.querySelector('#fg-moist'), st, update, { useShared: false });
+        mountSlider(sec.querySelector('#fg-v'), { label:'Wind Speed', sym:'v', kind:'wind', min:0, max:15, step:0.1, getVal:()=>st.v, setVal:v=>st.v=v, onUpdate:update });
+        mountSlider(sec.querySelector('#fg-cld'), { label:'Cloud Cover', sym:'N', kind:'raw', min:0, max:100, step:5, unit:'%', getVal:()=>st.cld, setVal:v=>st.cld=v, onUpdate:update });
+        sec.querySelector('#fg-nuc').addEventListener('change', (e) => { st.nuclei = parseFloat(e.target.value); update(); });
+        attachReset(sec, () => { Object.assign(st, DEF()); sec.querySelector('#fg-nuc').value = '1.0'; moist.setMode('rh'); });
+        app.updaters.push(update); update();
+      })();
+
+      // 2. Winter & Snow Ratio (SLR) Calculator
+      (() => {
+        const sec = createView('snow', 'Winter Weather & Snow Ratio (SLR)', 'Kuchera-based Snow-to-Liquid Ratio, Snowfall Depth, SWE, DGZ Efficiency & Roof Snow Load');
+        const DEF = () => ({ tMax: -6.0, tSurf: -3.0, sweMm: 12.7, v: 5.0 });
+        const st = DEF();
+        const div = document.createElement('div');
+        div.className = 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start';
+        div.innerHTML = `
+          <div class="lg:col-span-5 card p-6 flex flex-col gap-4">
+            <div id="sn-tmax"></div><div id="sn-tsurf"></div><div id="sn-swe"></div><div id="sn-v"></div>
+          </div>
+          <div class="lg:col-span-7 flex flex-col gap-4">
+            <div class="card p-6 flex flex-col gap-3">
+              <div class="flex items-center justify-between"><span class="text-xs font-mono uppercase tracking-wider text-muted">Snow-to-Liquid Ratio (Kuchera + Wind)</span><span id="sn-dgz" class="text-xs font-mono text-muted">--</span></div>
+              <div class="flex items-baseline gap-3"><span id="sn-slr" class="text-5xl font-mono font-semibold tabular-nums">--</span><span class="text-2xl font-mono text-muted">: 1</span></div>
+              <div id="sn-badge"></div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+              <div class="card p-4"><div class="text-[11px] font-mono text-muted">Est. Snowfall Depth</div><div id="sn-dep" class="text-xl font-mono font-semibold mt-1">--</div></div>
+              <div class="card p-4"><div class="text-[11px] font-mono text-muted">Snow Density</div><div id="sn-rho" class="text-xl font-mono font-semibold mt-1">--</div></div>
+              <div class="card p-4"><div class="text-[11px] font-mono text-muted">Snow Load (Weight)</div><div id="sn-load" class="text-xl font-mono font-semibold mt-1">--</div></div>
+            </div>
+            ${formulaFooter('Kuchera Snow Ratio & Compaction', 'NWS Kuchera Method', 'Kuchera SLR: T<sub>max</sub> &gt; −2°C → 12 + 2·(−2−T<sub>max</sub>); T<sub>max</sub> ≤ −2°C → 12 + (−2−T<sub>max</sub>) (modified by wind fracturing &amp; surface melting).')}
+          </div>`;
+        sec.appendChild(div);
+        const update = () => {
+          // Kuchera method based on max T in lowest 500 hPa (tMax)
+          const tK = st.tMax + 273.15;
+          let slr = tK > 271.16 ? Math.max(0, 12 + 2 * (271.16 - tK)) : 12 + (271.16 - tK);
+          // Dendritic Growth Zone (-12 to -18°C) bonus
+          if (st.tMax <= -12 && st.tMax >= -18) slr *= 1.12;
+          // Wind fracturing compaction above 8 m/s
+          if (st.v > 8) slr *= Math.max(0.65, 1 - (st.v - 8) * 0.025);
+          // Surface melting compaction if tSurf > 0°C
+          if (st.tSurf > 0) slr *= Math.max(0, 1 - st.tSurf * 0.35);
+          slr = Math.max(0, Math.min(35, slr));
+
+          const depthCm = (st.sweMm * slr) / 10;
+          const depthIn = depthCm / 2.54;
+          const rho = slr > 0 ? 1000 / slr : 1000;
+          const loadKgM2 = st.sweMm; // 1 mm SWE = 1 kg/m²
+          const loadPsf = loadKgM2 * 0.204816;
+
+          const pType = st.tSurf > 2.5 ? ['Rain (Too Warm)','safe'] : st.tMax > 2 && st.tSurf <= 0 ? ['Freezing Rain Risk (Warm Nose)','danger'] : st.tMax > 0.5 && st.tSurf <= 0 ? ['Sleet / Ice Pellets','warn'] : slr < 8 ? ['Heavy Wet Snow (<8:1)','caution'] : slr <= 15 ? ['Average Snow (8–15:1)','cold2'] : ['Light Fluffy Powder (>15:1)','cold3'];
+          sec.querySelector('#sn-slr').textContent = slr.toFixed(1);
+          sec.querySelector('#sn-dgz').textContent = (st.tMax <= -12 && st.tMax >= -18) ? 'In DGZ (−12 to −18°C)' : 'Outside DGZ';
+          sec.querySelector('#sn-badge').innerHTML = badgeHTML(pType[0], pType[1]);
+          sec.querySelector('#sn-dep').textContent = `${depthCm.toFixed(1)} cm (${depthIn.toFixed(1)} in)`;
+          sec.querySelector('#sn-rho').textContent = `${rho.toFixed(0)} kg/m³`;
+          sec.querySelector('#sn-load').textContent = `${loadKgM2.toFixed(1)} kg/m² (${loadPsf.toFixed(1)} psf)`;
+        };
+        mountSlider(sec.querySelector('#sn-tmax'), { label:'Max Column Temp (0–500mb)', sym:'Tmax', kind:'temp', min:-30, max:10, step:0.5, getVal:()=>st.tMax, setVal:v=>st.tMax=v, onUpdate:update });
+        mountSlider(sec.querySelector('#sn-tsurf'), { label:'Surface Air Temp', sym:'Tsfc', kind:'temp', min:-30, max:10, step:0.5, getVal:()=>st.tSurf, setVal:v=>st.tSurf=v, onUpdate:update });
+        mountSlider(sec.querySelector('#sn-swe'), { label:'Liquid Precip (SWE)', sym:'P', kind:'raw', min:0.5, max:100, step:0.5, unit:'mm', getVal:()=>st.sweMm, setVal:v=>st.sweMm=v, onUpdate:update });
+        mountSlider(sec.querySelector('#sn-v'), { label:'Surface Wind Speed', sym:'v', kind:'wind', min:0, max:25, step:0.5, getVal:()=>st.v, setVal:v=>st.v=v, onUpdate:update });
+        attachReset(sec, () => Object.assign(st, DEF()));
+        app.updaters.push(update); update();
+      })();
+
+      // 3. Evapotranspiration & Land (FAO-56 Penman-Monteith)
+      (() => {
+        const sec = createView('eto', 'Evapotranspiration & Land (FAO-56)', 'FAO-56 Penman-Monteith Reference ET₀, VPD, Water Balance & Growing Degree Days');
+        const DEF = () => ({ ta: 24, tMin: 16, tMax: 30, rh: 55, v2: 2.0, rnMj: 15.0, precip: 0, baseT: 10 });
+        const st = DEF();
         const div = document.createElement('div');
         div.className = 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start';
         div.innerHTML = `
           <div class="lg:col-span-5 card p-6 flex flex-col gap-3.5">
-            <div id="sr-ts"></div><div id="sr-sw"></div><div id="sr-alb"></div><div id="sr-lwi"></div>
-            <div class="pt-2 border-t hairline flex flex-col gap-3"><div id="sr-lat"></div><div id="sr-doy"></div><div id="sr-hr"></div></div>
+            <div id="et-ta"></div><div id="et-rh"></div><div id="et-v"></div><div id="et-rn"></div>
+            <div class="pt-2 border-t hairline flex flex-col gap-3"><div id="et-pr"></div><div id="et-tmin"></div><div id="et-tmax"></div></div>
           </div>
           <div class="lg:col-span-7 flex flex-col gap-4">
-            <div class="grid grid-cols-2 gap-4">
-              <div class="card p-4"><div class="text-[11px] font-mono text-muted">Blackbody Radiance (σT⁴)</div><div id="sr-bb" class="text-2xl font-mono font-semibold mt-1">--</div></div>
-              <div class="card p-4"><div class="text-[11px] font-mono text-muted">Net Surface Radiation (Rn)</div><div id="sr-rn" class="text-2xl font-mono font-semibold mt-1">--</div></div>
-              <div class="card p-4"><div class="text-[11px] font-mono text-muted">Solar Elevation Angle</div><div id="sr-elev" class="text-2xl font-mono font-semibold mt-1">--</div></div>
-              <div class="card p-4"><div class="text-[11px] font-mono text-muted">Optical Air Mass (AM)</div><div id="sr-am" class="text-2xl font-mono font-semibold mt-1">--</div></div>
+            <div class="card p-6 flex flex-col gap-3">
+              <span class="text-xs font-mono uppercase tracking-wider text-muted">FAO-56 Reference Evapotranspiration (ET₀)</span>
+              <div class="flex items-baseline gap-3"><span id="et-val" class="text-5xl font-mono font-semibold tabular-nums">--</span><span class="text-2xl font-mono text-muted">mm/day</span></div>
+              <div id="et-badge"></div>
             </div>
-            ${formulaFooter('Stefan-Boltzmann & Solar Geometry', 'WMO Radiation', 'R<sub>n</sub> = SW↓(1−α) + LW↓ − σT<sub>s</sub>⁴ · sin(h) = sin(φ)sin(δ) + cos(φ)cos(δ)cos(ω)')}
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+              <div class="card p-4"><div class="text-[11px] font-mono text-muted">Daily Water Balance</div><div id="et-bal" class="text-xl font-mono font-semibold mt-1">--</div></div>
+              <div class="card p-4"><div class="text-[11px] font-mono text-muted">Vapor Press. Deficit</div><div id="et-vpd" class="text-xl font-mono font-semibold mt-1">--</div></div>
+              <div class="card p-4"><div class="text-[11px] font-mono text-muted">Growing Degree Days</div><div id="et-gdd" class="text-xl font-mono font-semibold mt-1">--</div></div>
+            </div>
+            ${formulaFooter('FAO-56 Penman-Monteith Equation', 'Allen et al. (1998) · FAO', 'ET₀ = [0.408·Δ·R<sub>n</sub> + γ·(900/(T+273))·u₂·(e<sub>s</sub>−e<sub>a</sub>)] / [Δ + γ·(1 + 0.34·u₂)]')}
           </div>`;
         sec.appendChild(div);
         const update = () => {
-          const sigma = 5.670374419e-8;
-          const lwOut = sigma * Math.pow(st.tSurf + 273.15, 4);
-          const rn = st.swIn * (1 - st.albedo) + st.lwIn - lwOut;
-          const decl = 23.44 * Math.sin(((2 * Math.PI) / 365) * (st.doy - 81));
-          const rad = Math.PI / 180;
-          const hAngle = 15 * (st.hour - 12);
-          const sinE = Math.sin(st.lat*rad)*Math.sin(decl*rad) + Math.cos(st.lat*rad)*Math.cos(decl*rad)*Math.cos(hAngle*rad);
-          const elev = Math.asin(Math.max(-1, Math.min(1, sinE))) / rad;
-          const am = elev > 0.5 ? 1 / (Math.sin(elev*rad) + 0.50572 * Math.pow(elev + 6.07995, -1.6364)) : null;
-          sec.querySelector('#sr-bb').textContent = `${lwOut.toFixed(1)} W/m²`;
-          sec.querySelector('#sr-rn').textContent = `${rn.toFixed(1)} W/m²`;
-          sec.querySelector('#sr-elev').textContent = `${elev.toFixed(1)}°`;
-          sec.querySelector('#sr-am').textContent = am ? am.toFixed(2) : 'Below Horizon';
+          const es = M.esWaterHpa(st.ta) / 10, ea = M.eaHpa(st.ta, st.rh) / 10; // kPa
+          const delta = (4098 * es) / Math.pow(st.ta + 237.3, 2);
+          const gamma = 0.000665 * (app.shared.pressure / 10);
+          const et0 = Math.max(0, (0.408 * delta * st.rnMj + gamma * (900 / (st.ta + 273)) * st.v2 * Math.max(0, es - ea)) / (delta + gamma * (1 + 0.34 * st.v2)));
+          const bal = st.precip - et0;
+          const gdd = Math.max(0, (st.tMax + st.tMin) / 2 - st.baseT);
+          const c = et0 >= 7 ? ['Very High Evaporative Demand','danger'] : et0 >= 5 ? ['High Demand','warn'] : et0 >= 3 ? ['Moderate Demand','caution'] : ['Low Demand','safe'];
+          sec.querySelector('#et-val').textContent = et0.toFixed(2);
+          sec.querySelector('#et-badge').innerHTML = badgeHTML(c[0], c[1]);
+          sec.querySelector('#et-bal').textContent = `${(bal>=0?'+':'')+bal.toFixed(1)} mm`;
+          sec.querySelector('#et-vpd').textContent = `${Math.max(0, es - ea).toFixed(2)} kPa`;
+          sec.querySelector('#et-gdd').textContent = `${gdd.toFixed(1)} °C·d`;
         };
-        mountSlider(sec.querySelector('#sr-ts'), { label:'Surface Temp', sym:'Ts', kind:'temp', min:-30, max:70, step:0.5, getVal:()=>st.tSurf, setVal:v=>st.tSurf=v, onUpdate:update });
-        mountSlider(sec.querySelector('#sr-sw'), { label:'Shortwave In', sym:'SW↓', kind:'raw', min:0, max:1200, step:10, unit:'W/m²', getVal:()=>st.swIn, setVal:v=>st.swIn=v, onUpdate:update });
-        mountSlider(sec.querySelector('#sr-alb'), { label:'Albedo', sym:'α', kind:'raw', min:0.05, max:0.95, step:0.01, unit:'', getVal:()=>st.albedo, setVal:v=>st.albedo=v, onUpdate:update });
-        mountSlider(sec.querySelector('#sr-lwi'), { label:'Longwave In', sym:'LW↓', kind:'raw', min:100, max:550, step:5, unit:'W/m²', getVal:()=>st.lwIn, setVal:v=>st.lwIn=v, onUpdate:update });
-        mountSlider(sec.querySelector('#sr-lat'), { label:'Latitude', sym:'φ', kind:'raw', min:-90, max:90, step:0.5, unit:'deg', getVal:()=>st.lat, setVal:v=>st.lat=v, onUpdate:update });
-        mountSlider(sec.querySelector('#sr-doy'), { label:'Day of Year', sym:'DOY', kind:'raw', min:1, max:365, step:1, unit:'day', getVal:()=>st.doy, setVal:v=>st.doy=v, onUpdate:update });
-        mountSlider(sec.querySelector('#sr-hr'), { label:'Solar Hour', sym:'h', kind:'raw', min:0, max:24, step:0.25, unit:'hr', getVal:()=>st.hour, setVal:v=>st.hour=v, onUpdate:update });
+        mountSlider(sec.querySelector('#et-ta'), { label:'Mean Air Temp', sym:'Ta', kind:'temp', min:-10, max:50, step:0.5, getVal:()=>st.ta, setVal:v=>st.ta=v, onUpdate:update });
+        mountSlider(sec.querySelector('#et-rh'), { label:'Relative Humidity', sym:'RH', kind:'raw', min:5, max:100, step:1, unit:'%', getVal:()=>st.rh, setVal:v=>st.rh=v, onUpdate:update });
+        mountSlider(sec.querySelector('#et-v'), { label:'Wind Speed (2m)', sym:'u₂', kind:'wind', min:0.1, max:15, step:0.1, getVal:()=>st.v2, setVal:v=>st.v2=v, onUpdate:update });
+        mountSlider(sec.querySelector('#et-rn'), { label:'Net Radiation', sym:'Rn', kind:'raw', min:0, max:30, step:0.5, unit:'MJ/m²d', getVal:()=>st.rnMj, setVal:v=>st.rnMj=v, onUpdate:update });
+        mountSlider(sec.querySelector('#et-pr'), { label:'Daily Precip', sym:'P', kind:'raw', min:0, max:100, step:1, unit:'mm', getVal:()=>st.precip, setVal:v=>st.precip=v, onUpdate:update });
+        mountSlider(sec.querySelector('#et-tmin'), { label:'Daily Min Temp', sym:'Tmin', kind:'temp', min:-10, max:40, step:0.5, getVal:()=>st.tMin, setVal:v=>st.tMin=v, onUpdate:update });
+        mountSlider(sec.querySelector('#et-tmax'), { label:'Daily Max Temp', sym:'Tmax', kind:'temp', min:0, max:50, step:0.5, getVal:()=>st.tMax, setVal:v=>st.tMax=v, onUpdate:update });
+        attachReset(sec, () => Object.assign(st, DEF()));
         app.updaters.push(update); update();
       })();
-    }
 
-    // =========================================================================
-    // 9. MOUNT UNIT CONVERTER TAB
-    // =========================================================================
-    function mountConverter() {
-      const sec = createView('converter', 'Meteorological Unit Converter', 'Instant bidirectional conversions across Temperature, Wind, Pressure, Length, Radiation & Moisture');
-      const CATS = {
-        temp: { label: 'Temperature', units: [
-          { id:'c', name:'Celsius (°C)', toBase:v=>v, fromBase:v=>v },
-          { id:'f', name:'Fahrenheit (°F)', toBase:v=>(v-32)*5/9, fromBase:v=>v*9/5+32 },
-          { id:'k', name:'Kelvin (K)', toBase:v=>v-273.15, fromBase:v=>v+273.15 },
-          { id:'r', name:'Rankine (°R)', toBase:v=>(v-491.67)*5/9, fromBase:v=>(v+273.15)*9/5 },
-        ], def: 20 },
-        wind: { label: 'Wind Speed', units: [
-          { id:'ms', name:'m/s', toBase:v=>v, fromBase:v=>v },
-          { id:'kmh', name:'km/h', toBase:v=>v/3.6, fromBase:v=>v*3.6 },
-          { id:'mph', name:'mph', toBase:v=>v/2.23693629, fromBase:v=>v*2.23693629 },
-          { id:'kt', name:'Knots (kt)', toBase:v=>v/1.94384449, fromBase:v=>v*1.94384449 },
-          { id:'fts', name:'ft/s', toBase:v=>v*0.3048, fromBase:v=>v/0.3048 },
-          { id:'bft', name:'Beaufort (approx)', toBase:v=>0.836*Math.pow(Math.max(0,v),1.5), fromBase:v=>Math.pow(Math.max(0,v)/0.836,2/3) },
-        ], def: 5 },
-        press: { label: 'Pressure', units: [
-          { id:'hpa', name:'hPa / mb', toBase:v=>v, fromBase:v=>v },
-          { id:'pa', name:'Pascals (Pa)', toBase:v=>v/100, fromBase:v=>v*100 },
-          { id:'kpa', name:'kPa', toBase:v=>v*10, fromBase:v=>v/10 },
-          { id:'inhg', name:'inHg', toBase:v=>v*33.86389, fromBase:v=>v/33.86389 },
-          { id:'mmhg', name:'mmHg / Torr', toBase:v=>v*1.333224, fromBase:v=>v/1.333224 },
-          { id:'atm', name:'Atmospheres (atm)', toBase:v=>v*1013.25, fromBase:v=>v/1013.25 },
-          { id:'psi', name:'psi', toBase:v=>v*68.94757, fromBase:v=>v/68.94757 },
-        ], def: 1013.25 },
-        len: { label: 'Precip / Length', units: [
-          { id:'mm', name:'Millimeters (mm)', toBase:v=>v, fromBase:v=>v },
-          { id:'cm', name:'Centimeters (cm)', toBase:v=>v*10, fromBase:v=>v/10 },
-          { id:'in', name:'Inches (in)', toBase:v=>v*25.4, fromBase:v=>v/25.4 },
-          { id:'m', name:'Meters (m)', toBase:v=>v*1000, fromBase:v=>v/1000 },
-          { id:'ft', name:'Feet (ft)', toBase:v=>v*304.8, fromBase:v=>v/304.8 },
-          { id:'km', name:'Kilometers (km)', toBase:v=>v*1e6, fromBase:v=>v/1e6 },
-          { id:'mi', name:'Statute Miles (mi)', toBase:v=>v*1609344, fromBase:v=>v/1609344 },
-          { id:'nmi', name:'Nautical Miles (nmi)', toBase:v=>v*1852000, fromBase:v=>v/1852000 },
-        ], def: 25.4 },
-        rad: { label: 'Radiation Flux', units: [
-          { id:'wm2', name:'W/m²', toBase:v=>v, fromBase:v=>v },
-          { id:'mj', name:'MJ/(m²·day)', toBase:v=>v/0.0864, fromBase:v=>v*0.0864 },
-          { id:'cal', name:'cal/(cm²·min) [Ly/min]', toBase:v=>v*697.333, fromBase:v=>v/697.333 },
-          { id:'btu', name:'BTU/(ft²·h)', toBase:v=>v*3.15459, fromBase:v=>v/3.15459 },
-        ], def: 500 },
-        moist: { label: 'Moisture / Density', units: [
-          { id:'gkg', name:'g/kg (Mixing Ratio)', toBase:v=>v, fromBase:v=>v },
-          { id:'kgkg', name:'kg/kg', toBase:v=>v*1000, fromBase:v=>v/1000 },
-          { id:'gm3', name:'g/m³ (at ρ=1.225)', toBase:v=>v/1.225, fromBase:v=>v*1.225 },
-          { id:'kgm3', name:'kg/m³ (at ρ=1.225)', toBase:v=>v*1000/1.225, fromBase:v=>v*1.225/1000 },
-        ], def: 12 },
-      };
-
-      const wrap = document.createElement('div');
-      wrap.className = 'flex flex-col gap-5';
-      wrap.innerHTML = `
-        <div id="uc-pills" class="flex flex-wrap gap-2"></div>
-        <div id="uc-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>`;
-      sec.appendChild(wrap);
-
-      let activeCat = 'temp';
-      function renderCat() {
-        const pills = wrap.querySelector('#uc-pills');
-        pills.innerHTML = Object.entries(CATS).map(([k, c]) =>
-          `<button type="button" data-c="${k}" class="px-3.5 py-1.5 rounded-lg text-xs font-medium border transition-colors ${k===activeCat?'text-white border-transparent':'subtle-box text-muted hover:text-ink'}" style="${k===activeCat?'background:var(--accent)':''}">${c.label}</button>`
-        ).join('');
-        pills.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { activeCat = b.dataset.c; renderCat(); }));
-
-        const cat = CATS[activeCat];
-        const grid = wrap.querySelector('#uc-grid');
-        grid.innerHTML = '';
-        const inputs = [];
-        cat.units.forEach((u) => {
-          const card = document.createElement('div');
-          card.className = 'card p-4 flex flex-col gap-2';
-          card.innerHTML = `<label class="text-xs font-mono text-muted">${u.name}</label><input type="number" step="any" class="w-full px-3 py-2 text-lg font-mono font-semibold tabular-nums rounded-lg" />`;
-          const inp = card.querySelector('input');
-          inp.value = Number(u.fromBase(cat.def)).toFixed(3).replace(/\.?0+$/, '');
-          inp.addEventListener('input', () => {
-            const v = parseFloat(inp.value);
-            if (Number.isNaN(v)) return;
-            const base = u.toBase(v);
-            inputs.forEach((other) => {
-              if (other.inp !== inp) other.inp.value = Number(other.u.fromBase(base)).toFixed(4).replace(/\.?0+$/, '');
-            });
-          });
-          inputs.push({ inp, u });
-          grid.appendChild(card);
-        });
-      }
-      renderCat();
-    }
-
-    // =========================================================================
-    // 10. NAVIGATION, DROPDOWNS, THEME & GLOBAL CONTROLS
-    // =========================================================================
-    function navigate(viewId) {
-      if (!app.views[viewId]) return;
-      app.activeView = viewId;
-      Object.entries(app.views).forEach(([id, el]) => el.classList.toggle('active', id === viewId));
-      document.querySelectorAll('.dropdown').forEach((d) => d.classList.remove('open'));
-      document.querySelectorAll('.nav-item').forEach((n) => n.classList.remove('active-nav'));
-      document.querySelectorAll('.dd-item').forEach((d) => d.classList.toggle('active-dd', d.dataset.nav === viewId));
-
-      if (viewId === 'home') document.getElementById('nav-home').classList.add('active-nav');
-      else if (viewId === 'converter') document.getElementById('nav-converter').classList.add('active-nav');
-      else if (['psychro','thermo','baro','windphys','solar'].includes(viewId)) {
-        document.querySelector('#dd-phys .dd-trigger').classList.add('active-nav');
-      } else {
-        document.querySelector('#dd-bio .dd-trigger').classList.add('active-nav');
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    // Dropdown open/close
-    document.querySelectorAll('.dd-trigger').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const dd = btn.closest('.dropdown');
-        const wasOpen = dd.classList.contains('open');
-        document.querySelectorAll('.dropdown').forEach((d) => d.classList.remove('open'));
-        if (!wasOpen) dd.classList.add('open');
-      });
-    });
-    document.addEventListener('click', () => document.querySelectorAll('.dropdown').forEach((d) => d.classList.remove('open')));
-
-    // Global Temp & Wind Unit Switches
-    document.querySelectorAll('.global-temp-btn').forEach((b) => {
-      b.addEventListener('click', () => {
-        app.tempUnit = b.dataset.tempUnit;
-        document.querySelectorAll('.global-temp-btn').forEach((x) => x.classList.toggle('active', x === b));
-        app.sliderRegistry.forEach((s) => s.refreshDisplay());
-        app.updaters.forEach((fn) => fn());
-      });
-    });
-    document.getElementById('global-wind-select').addEventListener('change', (e) => {
-      app.windUnit = e.target.value;
-      app.sliderRegistry.forEach((s) => s.refreshDisplay());
-      app.updaters.forEach((fn) => fn());
-    });
-    document.getElementById('global-sync').addEventListener('change', (e) => { app.sync = e.target.checked; });
-
-    // Light / Dark Mode Toggle (Light Mode Default)
-    const themeBtn = document.getElementById('theme-toggle');
-    const themeIcon = document.getElementById('theme-icon');
-    function applyTheme(dark) {
-      document.documentElement.classList.toggle('dark', dark);
-      themeIcon.textContent = dark ? '☀' : '☾';
-      try { localStorage.setItem('meteoiso_theme', dark ? 'dark' : 'light'); } catch (_) {}
-    }
-    try { applyTheme(localStorage.getItem('meteoiso_theme') === 'dark'); } catch (_) { applyTheme(false); }
-    themeBtn.addEventListener('click', () => applyTheme(!document.documentElement.classList.contains('dark')));
-
-    // Download HTML
-    document.getElementById('download-btn').addEventListener('click', () => {
-      const blob = new Blob(['<!DOCTYPE html>\n' + document.documentElement.outerHTML], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = 'meteoiso_suite.html';
-      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-    });
-
-    // =========================================================================
-    // 11. BOOT ALL VIEWS ONCE
-    // =========================================================================
-    mountHome();
-    mountUTCI();
-    mountWBGT();
-    mountBiometeoOthers();
-    mountMetPhysics();
-    mountConverter();
-
-    // Bind all [data-nav] buttons (including Home cards & header)
-    document.querySelectorAll('[data-nav]').forEach((btn) => {
-      btn.addEventListener('click', () => navigate(btn.dataset.nav));
-    });
-
-    navigate('home');
-  })();
-  </script>
-</body>
-</html>
+      // 4. Fire Weather & Fuels (Fosberg FFWI & Equilibrium Moisture Content)
+      (() => {
+        const sec = createView('fire', 'Fire Weather & Fuel Moisture', 'Fosberg Fire Weather Index (FFWI), Equilibrium Fuel Moisture (EMC) & Haines Stability');
+        const DEF = () => ({ ta: 34, rh: 15, v: 9.0, t850: 22, t700: 10, td850: 4 });
+        const st = DEF();
+        const div = document.createElement('div');
+        div.className = 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start';
+         div.innerHTML = `
+          <div class="lg:col-span-5 card p-6 flex flex-col gap-3.5">
+            <div id="fw-ta"></div><div id="fw-rh"></div><div id="fw-v"></div>
+            <div class="pt-2 border-t hairline flex flex-col gap-3"><span class="text-xs font-mono text-muted">Haines Index (Mid-Elevation 850–700 hPa)</span><div id="fw-t8"></div><div id="fw-t7"></div><div id="fw-td8"></div></div>
+          </div>
+          <div class="lg:col-span-7 flex flex-col gap-4">
+            <div class="card p-6 flex flex-col gap-3">
+              <span class="text-xs font-mono uppercase tracking-wider text-muted">Fosberg Fire Weather Index (FFWI)</span>
+              <div class="flex items-baseline gap-3"><span id="fw-val" class="text-5xl font-mono font-semibold tabular-nums">--</span><span class="text-xl font-mono text-muted">/ 100</span></div>
+              <div id="fw-badge"></div>
+            </div>
+            <div class="grid grid-cols-3 gap-3.5">
+              <div class="card p-4"><div class="text-[11px] font-mono text-muted">Fuel EMC (%)</div><div id="fw-emc" class="text-xl font-mono font-semibold mt-1">--</div></div>
+              <div class="card p-4"><div class="text-[11px]
